@@ -217,7 +217,7 @@ Hero:
 - Pendidikan dan pengalaman memakai timeline atau list terstruktur.
 - Jabatan akademik memakai periode/TMT yang jelas.
 - Keahlian ditampilkan sebagai daftar topik, bukan awan tag dekoratif.
-- CV memiliki tombol unduh hanya jika file publik telah disediakan.
+- CV memiliki tombol unduh ke `/cv` (endpoint unduh CV PDF publik) hanya jika file CV publik telah disediakan; file CV privat tidak pernah diakses melalui rute publik.
 
 ### 7.3 Tridarma
 - Landing page ringkas dengan tiga area: Pengajaran, Penelitian, Pengabdian.
@@ -236,10 +236,11 @@ Hero:
 - Urutan penulis harus sesuai metadata asli.
 
 ### 7.5 Portofolio Profesional
-- Editor/reviewer, HKI, sertifikasi, dan penghargaan ditampilkan sebagai subbagian dengan pola yang sesuai.
+- Landing page `/portofolio-profesional` merangkum dan menautkan subhalaman Editor & Reviewer (`/portofolio-profesional/editor-reviewer`), HKI (`/portofolio-profesional/hki`), Sertifikasi & Pelatihan (`/portofolio-profesional/sertifikasi`), dan Penghargaan (`/portofolio-profesional/penghargaan`).
 - Pengalaman editor/reviewer: tampilkan jurnal, penerbit, peran, periode, ISSN/tautan.
 - HKI: tampilkan jenis, judul, nomor/status resmi, tanggal, pencipta/pemegang sesuai izin.
-- Sertifikasi: tampilkan nama, issuer, tanggal, masa berlaku bila relevan.
+- Sertifikasi & pelatihan: tampilkan nama, `record_type` (certification/training/workshop/course/professional development), issuer, tanggal, masa berlaku bila relevan.
+- Penghargaan: tampilkan nama penghargaan, pemberi, tahun, dan keterangan relevan.
 - Jangan tampilkan bukti sensitif tanpa persetujuan.
 
 ### 7.6 Karya Digital
@@ -262,9 +263,9 @@ Hero:
 - Jangan gunakan placeholder lorem ipsum pada konten final.
 
 ### 7.8 Kontak
-- Tampilkan kanal profesional yang memang boleh dipublikasikan.
+- Untuk MVP, halaman kontak (`/kontak`) hanya menampilkan kanal profesional yang telah disetujui pemilik.
 - Gunakan tautan eksternal ke profil akademik resmi bila telah diverifikasi.
-- Hindari form kontak yang meminta data berlebihan. Jika ada form, validasi dan proteksi spam harus disiapkan.
+- Tidak menyediakan contact form pada MVP.
 
 ---
 
@@ -413,7 +414,7 @@ Sebelum UI dinyatakan selesai, periksa:
 
 ## 15. Rule for Antigravity
 Sebelum mengerjakan halaman publik:
-1. Baca `docs/DESIGN.md`.
+1. Baca `DESIGN.md` di root proyek.
 2. Baca spesifikasi sitemap dan PRD terkait.
 3. Identifikasi page template dan component pattern yang sesuai.
 4. Buat layout dengan data realistis dari seed development yang jelas ditandai sebagai contoh.

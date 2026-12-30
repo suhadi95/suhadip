@@ -5,9 +5,9 @@
 ```text
 # Academic Portfolio CMS — Workspace Rules
 
-Before any implementation, read README.md and every specification in docs/, especially docs/DESIGN.md before UI work.
+Before any implementation, read README.md, every specification in docs/, and the root DESIGN.md before UI work.
 
-Stack: Laravel 13, PHP 8.3+, Filament 5, Livewire 4, Blade, Tailwind CSS 4.x, MySQL. Verify compatibility before installing dependencies.
+Stack: Laravel 13, PHP 8.3+ (terverifikasi lokal PHP 8.6.1), Filament 5, Livewire 4, Blade, Tailwind CSS 4.x, Relational DB (final dev/prod DB decided before Phase 2; MariaDB 10.4.32 XAMPP not for production; SQLite only temporary for basic tests). Lock actual dependency versions in composer.lock/package-lock.json without forcing unverified patch numbers.
 
 Architecture:
 - One Laravel app: public Blade website + Filament admin at /admin.
@@ -17,9 +17,10 @@ Architecture:
 
 Product:
 - Personal academic portfolio, not SIAKAD.
-- No student accounts, grading, attendance, LMS, or promotion workflow in MVP.
-- Public content must be Published and published_at <= now.
-- Draft/Archived never appear publicly, in search, feed, or sitemap.
+- No student accounts, grading, attendance, LMS, promotion workflow, contact form, global search, or RSS/Atom feeds in MVP (use per-page filter/search where needed).
+- Public content on main independent entities must be Published and published_at <= now; child relations follow parent status.
+- Draft/Archived never appear publicly, in per-page search/filters, or in sitemap.
+- /cv serves only public PDF CV downloads with a graceful non-500 response when unavailable.
 
 Privacy:
 - Sensitive files use private storage and authorized routes.
@@ -33,7 +34,7 @@ Data:
 - A local-only app can be shown without a demo URL. Never infer online status only from a URL.
 
 UI:
-- Read docs/DESIGN.md before any public UI changes.
+- Read root DESIGN.md before any public UI changes.
 - Follow Corporate Editorial design tokens, typography, layout, responsive, accessibility, and page patterns.
 - Use anti-slop UI/copy/human/mobile skills when relevant.
 - Do not use generic gradients, glassmorphism, repetitive cards, fake stats, decorative icons, or unneeded animations.
@@ -60,7 +61,7 @@ Gunakan petunjuk resmi repository untuk update/uninstall. Mulai sesi baru setela
 
 ## Prompt awal
 ```text
-Read AGENTS.md, README.md, and all files under docs/, including docs/DESIGN.md.
+Read AGENTS.md, README.md, root DESIGN.md, and all files under docs/.
 Inspect repository and environment. Verify PHP, Composer, Node, Laravel, Filament, Livewire, and database compatibility.
 Do not code yet. Produce architecture confirmation, phased plan, migration order, dependencies, test strategy, and risks.
 Do not invent domain or personal/academic records. Do not change approved architecture.
@@ -70,7 +71,7 @@ Wait for approval before Phase 1.
 ## Prompt UI
 ```text
 Implement the approved UI page only.
-Read docs/DESIGN.md and relevant sitemap/PRD sections first.
+Read root DESIGN.md and relevant sitemap/PRD sections first.
 Use the page template, design tokens, components, responsive rules, and accessibility standards defined in DESIGN.md.
 Use real supplied assets or clearly marked development placeholders. Do not invent stats or claims.
 Run anti-slop UI checks and review at mobile/tablet/desktop widths.

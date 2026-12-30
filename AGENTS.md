@@ -3,7 +3,7 @@
 Before any implementation, read this file, README.md, all files under `docs/`, and the root `DESIGN.md` before UI work.
 
 ## Approved stack
-Laravel 13, PHP 8.3+, Filament 5, Livewire 4, Blade, Tailwind CSS 4.x, and a MySQL version supported by Laravel 13. Verify current package compatibility before installing dependencies.
+Laravel 13, PHP 8.3+ (terverifikasi lokal PHP 8.6.1), Filament 5, Livewire 4, Blade, Tailwind CSS 4.x, dan **MySQL** yang didukung Laravel 13 (target production MySQL 8.0/8.4; MariaDB 10.4.32 XAMPP tidak dipakai untuk production; SQLite hanya dipakai untuk pengujian otomatis sementara di `phpunit.xml`). Gunakan versi dependency terbaru yang kompatibel dan kunci versi aktual pada `composer.lock`/`package-lock.json` tanpa memaksakan nomor patch yang belum diverifikasi.
 
 ## Architecture
 - One Laravel application: public Blade website + Filament admin at `/admin`.
@@ -14,8 +14,11 @@ Laravel 13, PHP 8.3+, Filament 5, Livewire 4, Blade, Tailwind CSS 4.x, and a MyS
 ## Product constraints
 - This is a personal academic portfolio, not a university information system.
 - No student accounts, grading, attendance, LMS, or promotion workflow in MVP.
-- Public content must be Published and `published_at <= now()`.
-- Draft and Archived content must never appear in public routes, search, feeds, or sitemap.
+- No contact form, global search, or RSS/Atom feeds in MVP (use per-page filter/search on Publications, Articles, and Digital Works as needed).
+- Public content on independent main entities must be Published and `published_at <= now()`.
+- Child relation records follow their parent's publication status; avoid unnecessary `status` and `published_at` on relation tables.
+- Draft and Archived content must never appear in public routes, search/filters, or sitemap.
+- `/cv` serves only public PDF CV downloads (returning an appropriate non-500 response when unavailable); private CV files must never be exposed.
 
 ## Privacy and accuracy
 - Sensitive files use private storage and authorized routes.

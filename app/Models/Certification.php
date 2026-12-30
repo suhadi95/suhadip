@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CertificationRecordType;
+use App\Models\Concerns\HasPublicationStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Certification extends Model
+{
+    use HasFactory;
+    use HasPublicationStatus;
+
+    protected $fillable = [
+        'profile_id',
+        'record_type',
+        'title',
+        'issuer',
+        'credential_number',
+        'credential_url',
+        'issue_date',
+        'expiry_date',
+        'does_not_expire',
+        'description',
+        'private_certificate_path',
+        'status',
+        'published_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'record_type' => CertificationRecordType::class,
+            'issue_date' => 'date',
+            'expiry_date' => 'date',
+            'does_not_expire' => 'boolean',
+        ];
+    }
+
+    public function profile(): BelongsTo
+    {
+        return $this->belongsTo(Profile::class);
+    }
+}
