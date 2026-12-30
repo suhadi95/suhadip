@@ -1,6 +1,6 @@
 <x-layouts.public title="Hibah & Pendanaan">
     <x-public.page-header
-        title="Hibah &amp; Pendanaan"
+        title="Hibah & Pendanaan"
         description="Catatan pendanaan Tridarma yang memisahkan status pengajuan proposal dari hibah yang telah didanai."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('home')], ['label' => 'Tridarma', 'url' => route('tridarma.index')], ['label' => 'Hibah']]"
     />

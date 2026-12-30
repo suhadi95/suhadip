@@ -1,6 +1,6 @@
-<x-layouts.public title="Editor &amp; Reviewer Jurnal">
+<x-layouts.public title="Editor & Reviewer Jurnal">
     <x-public.page-header
-        title="Editor &amp; Reviewer Jurnal"
+        title="Editor & Reviewer Jurnal"
         description="Pengalaman sebagai editor, dewan editorial, dan mitra bestari jurnal ilmiah."
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('home')],

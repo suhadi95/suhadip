@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\AdminCmsStatsWidget;
 use App\Filament\Widgets\AdminOverviewWidget;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Filament\Http\Middleware\Authenticate;
@@ -69,6 +70,7 @@ class AdminPanelProvider extends PanelProvider
             ->widgets([
                 AccountWidget::class,
                 AdminOverviewWidget::class,
+                AdminCmsStatsWidget::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,

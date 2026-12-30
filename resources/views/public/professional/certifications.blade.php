@@ -1,6 +1,6 @@
-<x-layouts.public title="Sertifikasi &amp; Pelatihan">
+<x-layouts.public title="Sertifikasi & Pelatihan">
     <x-public.page-header
-        title="Sertifikasi &amp; Pelatihan"
+        title="Sertifikasi & Pelatihan"
         description="Catatan sertifikasi kompetensi, pelatihan, lokakarya, kursus, dan pengembangan profesional."
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('home')],

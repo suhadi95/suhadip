@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ContentStatus;
+use App\Models\Profile;
+use App\Models\SlugRedirect;
 use App\Models\User;
 use Filament\Auth\Pages\Login;
 use Filament\Facades\Filament;
@@ -52,7 +55,10 @@ class AdminAuthTest extends TestCase
         $this->get('/admin')
             ->assertOk()
             ->assertSee('Dasbor Admin')
-            ->assertSee('Status Fondasi CMS')
+            ->assertSee('Status Operasional CMS')
+            ->assertSee('Ringkasan Data Akademik')
+            ->assertSee('Resource Aktif')
+            ->assertDontSee('Menunggu Phase 2')
             ->assertSee('Lihat Situs Publik');
     }
 
@@ -132,5 +138,45 @@ class AdminAuthTest extends TestCase
 
         $this->assertNotNull($created);
         $this->assertTrue($created->isAdmin());
+    }
+
+    public function test_admin_can_view_private_file_download_action_and_slug_redirects_resource(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $regularUser = User::factory()->create();
+
+        $profile = Profile::create([
+            'full_name' => 'Dr. Suhadi',
+            'slug' => 'dr-suhadi',
+            'private_cv_path' => 'private/cv/cv-privat.pdf',
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subDay(),
+        ]);
+
+        SlugRedirect::create([
+            'redirectable_type' => Profile::class,
+            'redirectable_id' => $profile->id,
+            'old_slug' => 'lama',
+            'new_slug' => 'dr-suhadi',
+            'old_path' => '/artikel/lama',
+            'new_path' => '/artikel/baru',
+            'status_code' => 301,
+        ]);
+
+        $this->actingAs($regularUser)
+            ->get('/admin/slug-redirects')
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get('/admin/slug-redirects')
+            ->assertOk()
+            ->assertSee('/artikel/lama')
+            ->assertSee('/artikel/baru');
+
+        $this->actingAs($admin)
+            ->get("/admin/profiles/{$profile->id}/edit")
+            ->assertOk()
+            ->assertSee('Unduh CV Privat')
+            ->assertSee(route('admin.private-files.profile-cv', ['profile' => $profile]));
     }
 }

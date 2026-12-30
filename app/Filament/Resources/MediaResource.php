@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\MediaResource\Pages;
 use App\Models\Media;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -145,6 +146,13 @@ class MediaResource extends Resource
                     ]),
             ])
             ->recordActions([
+                Action::make('download')
+                    ->label('Unduh')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->color('gray')
+                    ->url(fn (Media $record): string => route('admin.private-files.media-download', ['media' => $record]))
+                    ->openUrlInNewTab()
+                    ->visible(fn (Media $record): bool => filled($record->file_path)),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

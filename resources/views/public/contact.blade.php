@@ -4,7 +4,7 @@
 
 <x-layouts.public title="Kontak">
     <x-public.page-header
-        title="Kontak &amp; Kanal Profesional"
+        title="Kontak & Kanal Profesional"
         description="Kanal komunikasi dan tautan profil akademik resmi yang disediakan oleh pemilik portofolio."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('home')], ['label' => 'Kontak']]"
     />

@@ -69,7 +69,9 @@ class PublicPagesTest extends TestCase
             '/artikel',
             '/kontak',
         ] as $uri) {
-            $this->get($uri)->assertOk();
+            $this->get($uri)
+                ->assertOk()
+                ->assertDontSee('&amp;amp;', false);
         }
     }
 
