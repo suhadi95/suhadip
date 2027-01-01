@@ -31,6 +31,6 @@
 
 Beranda: hero profil, bidang keahlian, ringkasan Tridarma, publikasi unggulan, penelitian/pengabdian/hibah terpilih, portofolio profesional, Karya Digital, artikel terbaru, kontak, footer.
 
-Pencarian & feeds MVP: filter dan pencarian tersedia per halaman pada Publikasi, Artikel, dan Karya Digital (serta filter Hibah); belum ada global search dan belum ada RSS/Atom feeds pada MVP.
+Pencarian & feeds: filter dan pencarian tersedia per halaman pada Publikasi, Artikel, dan Karya Digital (serta filter Hibah), ditambah halaman global search pasca-MVP di `/{locale}/cari`; belum ada RSS/Atom feeds.
 
 Aturan URL: slug lowercase unik; redirect 301 jika slug berubah (menggunakan `slug_redirects`, diimplementasikan pada Phase 4); detail hanya Published (`published_at <= now()`); Draft dan Archived tidak pernah tampil di halaman publik maupun filter/pencarian; sitemap hanya halaman publik canonical.

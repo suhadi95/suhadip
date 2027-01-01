@@ -121,6 +121,48 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const headerSearch = document.querySelector('[data-header-search]');
+    if (headerSearch) {
+        const searchToggle = headerSearch.querySelector('[data-header-search-toggle]');
+        const searchPanel = headerSearch.querySelector('[data-header-search-panel]');
+        const searchInput = headerSearch.querySelector('[data-header-search-input]');
+
+        if (searchToggle && searchPanel) {
+            const setSearchOpen = (isOpen) => {
+                searchPanel.hidden = !isOpen;
+                searchToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (isOpen && searchInput) {
+                    searchInput.focus();
+                }
+            };
+
+            searchToggle.addEventListener('click', (event) => {
+                event.stopPropagation();
+                setSearchOpen(searchPanel.hidden);
+            });
+
+            headerSearch.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !searchPanel.hidden) {
+                    event.preventDefault();
+                    setSearchOpen(false);
+                    searchToggle.focus();
+                }
+            });
+
+            headerSearch.addEventListener('focusout', (event) => {
+                if (!headerSearch.contains(event.relatedTarget)) {
+                    setSearchOpen(false);
+                }
+            });
+
+            document.addEventListener('click', (event) => {
+                if (!headerSearch.contains(event.target)) {
+                    setSearchOpen(false);
+                }
+            });
+        }
+    }
+
     const openBtn = document.querySelector('[data-mobile-nav-open]');
     const closeBtn = document.querySelector('[data-mobile-nav-close]');
     const drawer = document.querySelector('[data-mobile-nav-drawer]');
@@ -129,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
-    const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
     const openDrawer = () => {
         if (typeof drawer.showModal === 'function') {

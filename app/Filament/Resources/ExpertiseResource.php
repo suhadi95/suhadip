@@ -47,54 +47,54 @@ class ExpertiseResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Bidang Keahlian')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    TextInput::make('category')
-                        ->label('Kategori (Opsional)')
-                        ->maxLength(100),
+                        TextInput::make('category')
+                            ->label('Kategori (Opsional)')
+                            ->maxLength(100),
 
-                    TextInput::make('name')
-                        ->label('Nama Bidang Keahlian')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Expertise $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
+                        TextInput::make('name')
+                            ->label('Nama Bidang Keahlian')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Expertise $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->unique(
-                            ignoreRecord: true,
-                            modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('profile_id', $get('profile_id')),
-                        ),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->unique(
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('profile_id', $get('profile_id')),
+                            ),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan Tampil')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan Tampil')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    Textarea::make('description')
-                        ->label('Deskripsi Singkat')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Deskripsi Singkat')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            PublicationStatusSchema::formSection(),
-        ], [
-            'name' => ['label' => 'Nama Bidang Keahlian'],
-            'category' => ['label' => 'Kategori'],
-            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'name' => ['label' => 'Nama Bidang Keahlian'],
+                'category' => ['label' => 'Kategori'],
+                'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

@@ -12,12 +12,11 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TranslatableFields
@@ -208,7 +207,7 @@ class TranslatableFields
             : TranslationStatus::ManuallyTranslated;
         $markUpToDate = (bool) ($formState['translations_en_mark_up_to_date'] ?? false);
 
-        $existing = \Illuminate\Support\Facades\DB::table('content_translations')
+        $existing = DB::table('content_translations')
             ->where('translatable_type', $record->getMorphClass())
             ->where('translatable_id', $record->getKey())
             ->where('locale', 'en')
@@ -235,6 +234,7 @@ class TranslatableFields
                 if ($currentRecord !== null) {
                     $currentRecord->delete();
                 }
+
                 continue;
             }
 

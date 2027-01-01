@@ -17,13 +17,11 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -51,81 +49,81 @@ class ArticleResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Konten Artikel')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Penulis / Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Penulis / Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('category_id')
-                        ->label('Kategori')
-                        ->relationship('category', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->nullable(),
+                        Select::make('category_id')
+                            ->label('Kategori')
+                            ->relationship('category', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->nullable(),
 
-                    TextInput::make('title')
-                        ->label('Judul Artikel')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Article $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
-                        ->columnSpanFull(),
+                        TextInput::make('title')
+                            ->label('Judul Artikel')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Article $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
+                            ->columnSpanFull(),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->columnSpanFull(),
 
-                    Select::make('tags')
-                        ->label('Tag')
-                        ->relationship('tags', 'name')
-                        ->multiple()
-                        ->preload()
-                        ->searchable(),
+                        Select::make('tags')
+                            ->label('Tag')
+                            ->relationship('tags', 'name')
+                            ->multiple()
+                            ->preload()
+                            ->searchable(),
 
-                    TextInput::make('reading_time_minutes')
-                        ->label('Estimasi Waktu Baca (Menit)')
-                        ->numeric()
-                        ->minValue(1)
-                        ->maxValue(120),
+                        TextInput::make('reading_time_minutes')
+                            ->label('Estimasi Waktu Baca (Menit)')
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(120),
 
-                    Textarea::make('excerpt')
-                        ->label('Ringkasan / Lead')
-                        ->rows(3)
-                        ->columnSpanFull(),
+                        Textarea::make('excerpt')
+                            ->label('Ringkasan / Lead')
+                            ->rows(3)
+                            ->columnSpanFull(),
 
-                    RichEditor::make('content')
-                        ->label('Isi Artikel')
-                        ->required()
-                        ->columnSpanFull(),
+                        RichEditor::make('content')
+                            ->label('Isi Artikel')
+                            ->required()
+                            ->columnSpanFull(),
 
-                    FileUpload::make('featured_image_path')
-                        ->label('Gambar Unggulan')
-                        ->disk('public')
-                        ->directory('articles/featured')
-                        ->image()
-                        ->maxSize(4096),
+                        FileUpload::make('featured_image_path')
+                            ->label('Gambar Unggulan')
+                            ->disk('public')
+                            ->directory('articles/featured')
+                            ->image()
+                            ->maxSize(4096),
 
-                    TextInput::make('featured_image_alt')
-                        ->label('Alt Text Gambar Unggulan')
-                        ->maxLength(255),
-                ]),
+                        TextInput::make('featured_image_alt')
+                            ->label('Alt Text Gambar Unggulan')
+                            ->maxLength(255),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: true, withBriefCv: false),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Judul Artikel'],
-            'excerpt' => ['label' => 'Ringkasan / Lead', 'type' => 'textarea', 'rows' => 3],
-            'content' => ['label' => 'Isi Artikel', 'type' => 'rich_editor'],
-            'featured_image_alt' => ['label' => 'Alt Text Gambar Unggulan'],
-        ]),
+                FeaturedSchema::formSection(withHome: true, withBriefCv: false),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Judul Artikel'],
+                'excerpt' => ['label' => 'Ringkasan / Lead', 'type' => 'textarea', 'rows' => 3],
+                'content' => ['label' => 'Isi Artikel', 'type' => 'rich_editor'],
+                'featured_image_alt' => ['label' => 'Alt Text Gambar Unggulan'],
+            ]),
         ]);
     }
 

@@ -15,6 +15,7 @@ use App\Enums\IpType;
 use App\Enums\PortfolioVisibility;
 use App\Enums\PublicationType;
 use App\Enums\TranslationStatus;
+use App\Filament\Resources\ProfileResource\Pages\EditProfile;
 use App\Filament\Resources\SiteSettingResource\Pages\EditSiteSetting;
 use App\Models\AcademicPosition;
 use App\Models\Award;
@@ -36,6 +37,7 @@ use App\Models\SiteSetting;
 use App\Models\TeachingActivity;
 use App\Models\User;
 use App\Services\CurriculumVitaeService;
+use App\Services\CvPdfGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -531,7 +533,8 @@ class CvModesTest extends TestCase
         $this->assertStringContainsString('size: A4 portrait', $css);
         $this->assertStringContainsString('.no-print', $css);
 
-        // /cv endpoint continues serving public_cv_path and never exposes private_cv_path.
+        // /cv endpoint serves generated PDF and never exposes private_cv_path.
+        app(CvPdfGeneratorService::class)->sync(CurriculumVitaeService::MODE_FULL);
         $this->get('/cv')
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
@@ -669,5 +672,67 @@ class CvModesTest extends TestCase
             ->assertSee(__('cv.sections.academic_stats', [], 'en'))
             ->assertSee(__('pages.home.stats.publications', [], 'en'))
             ->assertSee(__('pages.home.stats.digital_works', [], 'en'));
+    }
+
+    public function test_admin_can_sync_generated_cv_pdf_in_brief_or_full_mode_and_public_pages_show_last_updated_date(): void
+    {
+        Storage::fake('public');
+
+        $profile = $this->createPrimaryProfile();
+        $settings = SiteSetting::create([
+            'site_name' => 'Academic Site',
+            'download_cv_mode' => 'full',
+        ]);
+
+        // Before sync, /cv returns 404.
+        $this->get('/cv')->assertNotFound();
+
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        // Manual public_cv_path upload is removed from ProfileResource.
+        Livewire::test(EditProfile::class, ['record' => $profile->getRouteKey()])
+            ->assertFormFieldDoesNotExist('public_cv_path')
+            ->assertFormFieldExists('private_cv_path');
+
+        // Admin selects brief mode and clicks Sync CV PDF header action in EditSiteSetting.
+        Livewire::test(EditSiteSetting::class, ['record' => $settings->getRouteKey()])
+            ->fillForm(['download_cv_mode' => 'brief'])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->callAction('sync_cv_pdf')
+            ->assertNotified();
+
+        $settings->refresh();
+        $this->assertSame('brief', $settings->download_cv_mode);
+        $this->assertNotNull($settings->generated_cv_updated_at);
+        $this->assertNotNull($settings->generated_cv_id_path);
+        $this->assertNotNull($settings->generated_cv_en_path);
+        Storage::disk('public')->assertExists($settings->generated_cv_id_path);
+        Storage::disk('public')->assertExists($settings->generated_cv_en_path);
+
+        // /cv serves generated PDFs for both ID and EN.
+        $this->get('/cv')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+        $this->get('/cv?locale=en')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        // Public CV pages show the formatted date directly inside the download button without "Terakhir diperbarui"/"Last updated".
+        app()->setLocale('id');
+        $expectedIdDate = $settings->generated_cv_updated_at->translatedFormat('j M Y');
+        app()->setLocale('en');
+        $expectedEnDate = $settings->generated_cv_updated_at->translatedFormat('j M Y');
+
+        $this->get('/id/curriculum-vitae')
+            ->assertOk()
+            ->assertSee($expectedIdDate)
+            ->assertDontSee('Terakhir diperbarui');
+
+        $this->get('/en/curriculum-vitae')
+            ->assertOk()
+            ->assertSee($expectedEnDate)
+            ->assertDontSee('Last updated');
     }
 }

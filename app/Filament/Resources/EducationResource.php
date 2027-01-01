@@ -45,87 +45,87 @@ class EducationResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Riwayat Pendidikan')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('degree_level')
-                        ->label('Jenjang')
-                        ->options([
-                            'D3' => 'D3',
-                            'D4' => 'D4 / Sarjana Terapan',
-                            'S1' => 'S1 / Sarjana',
-                            'Profesi' => 'Profesi',
-                            'S2' => 'S2 / Magister',
-                            'S3' => 'S3 / Doktor',
-                            'Postdoc' => 'Postdoctoral',
-                            'Lainnya' => 'Lainnya',
-                        ])
-                        ->required(),
+                        Select::make('degree_level')
+                            ->label('Jenjang')
+                            ->options([
+                                'D3' => 'D3',
+                                'D4' => 'D4 / Sarjana Terapan',
+                                'S1' => 'S1 / Sarjana',
+                                'Profesi' => 'Profesi',
+                                'S2' => 'S2 / Magister',
+                                'S3' => 'S3 / Doktor',
+                                'Postdoc' => 'Postdoctoral',
+                                'Lainnya' => 'Lainnya',
+                            ])
+                            ->required(),
 
-                    TextInput::make('field_of_study')
-                        ->label('Bidang Studi / Program Studi')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('field_of_study')
+                            ->label('Bidang Studi / Program Studi')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('institution')
-                        ->label('Institusi / Universitas')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('institution')
+                            ->label('Institusi / Universitas')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('location')
-                        ->label('Kota / Negara')
-                        ->maxLength(255),
+                        TextInput::make('location')
+                            ->label('Kota / Negara')
+                            ->maxLength(255),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan Tampil')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan Tampil')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    TextInput::make('start_year')
-                        ->label('Tahun Masuk')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 1),
+                        TextInput::make('start_year')
+                            ->label('Tahun Masuk')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 1),
 
-                    TextInput::make('end_year')
-                        ->label('Tahun Lulus')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 10)
-                        ->gte('start_year')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
+                        TextInput::make('end_year')
+                            ->label('Tahun Lulus')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 10)
+                            ->gte('start_year')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
 
-                    Toggle::make('is_current')
-                        ->label('Sedang Berlangsung')
-                        ->live()
-                        ->columnSpanFull(),
+                        Toggle::make('is_current')
+                            ->label('Sedang Berlangsung')
+                            ->live()
+                            ->columnSpanFull(),
 
-                    TextInput::make('thesis_title')
-                        ->label('Judul Tugas Akhir / Tesis / Disertasi')
-                        ->maxLength(255)
-                        ->columnSpanFull(),
+                        TextInput::make('thesis_title')
+                            ->label('Judul Tugas Akhir / Tesis / Disertasi')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
 
-                    Textarea::make('description')
-                        ->label('Keterangan Tambahan')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Keterangan Tambahan')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            PublicationStatusSchema::formSection(),
-        ], [
-            'field_of_study' => ['label' => 'Bidang Studi / Program Studi'],
-            'institution' => ['label' => 'Institusi / Universitas'],
-            'location' => ['label' => 'Kota / Negara'],
-            'thesis_title' => ['label' => 'Judul Tugas Akhir / Tesis / Disertasi'],
-            'description' => ['label' => 'Keterangan Tambahan', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'field_of_study' => ['label' => 'Bidang Studi / Program Studi'],
+                'institution' => ['label' => 'Institusi / Universitas'],
+                'location' => ['label' => 'Kota / Negara'],
+                'thesis_title' => ['label' => 'Judul Tugas Akhir / Tesis / Disertasi'],
+                'description' => ['label' => 'Keterangan Tambahan', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

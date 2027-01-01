@@ -70,6 +70,7 @@
                     <li><a href="{{ route('digital-works.index') }}" class="inline-block py-1 text-body hover:text-brand-800 hover:underline underline-offset-4">{{ __('nav.digital_works') }}</a></li>
                     <li><a href="{{ route('articles.index') }}" class="inline-block py-1 text-body hover:text-brand-800 hover:underline underline-offset-4">{{ __('nav.articles') }}</a></li>
                     <li><a href="{{ route('contact.index') }}" class="inline-block py-1 text-body hover:text-brand-800 hover:underline underline-offset-4">{{ __('nav.contact') }}</a></li>
+                    <li><a href="{{ route('search.index') }}" class="inline-block py-1 text-body hover:text-brand-800 hover:underline underline-offset-4">{{ __('nav.search') }}</a></li>
                 </ul>
             </div>
 
@@ -107,8 +108,11 @@
             <p>&copy; {{ now()->year }} {{ $ownerName }}.</p>
             @if ($siteContext->hasPublicCv())
                 <p>
-                    <a href="{{ route('cv.download') }}" class="font-medium text-brand-800 underline decoration-line underline-offset-4 hover:decoration-brand-800">
-                        {{ __('nav.footer_download_cv') }}
+                    <a href="{{ route('cv.download', ['locale' => app()->getLocale()]) }}" class="font-medium text-brand-800 underline decoration-line underline-offset-4 hover:decoration-brand-800">
+                        <span>{{ __('nav.footer_download_cv') }}</span>
+                        @if ($cvUpdatedAt = $siteContext->generatedCvUpdatedAt())
+                            <span class="ml-1 text-xs font-normal text-muted no-underline">· {{ $cvUpdatedAt->translatedFormat('j M Y') }}</span>
+                        @endif
                     </a>
                 </p>
             @endif

@@ -24,7 +24,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -52,112 +51,112 @@ class PublicationResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Metadata Bibliografis')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('publication_type')
-                        ->label('Jenis Publikasi')
-                        ->options(PublicationType::class)
-                        ->default(PublicationType::JournalArticle)
-                        ->required(),
+                        Select::make('publication_type')
+                            ->label('Jenis Publikasi')
+                            ->options(PublicationType::class)
+                            ->default(PublicationType::JournalArticle)
+                            ->required(),
 
-                    TextInput::make('title')
-                        ->label('Judul Publikasi')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Publication $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
-                        ->columnSpanFull(),
+                        TextInput::make('title')
+                            ->label('Judul Publikasi')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Publication $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
+                            ->columnSpanFull(),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->columnSpanFull(),
 
-                    TextInput::make('publication_year')
-                        ->label('Tahun Terbit')
-                        ->numeric()
-                        ->required()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 2),
+                        TextInput::make('publication_year')
+                            ->label('Tahun Terbit')
+                            ->numeric()
+                            ->required()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 2),
 
-                    DatePicker::make('publication_date')
-                        ->label('Tanggal Terbit (Opsional)')
-                        ->native(false),
+                        DatePicker::make('publication_date')
+                            ->label('Tanggal Terbit (Opsional)')
+                            ->native(false),
 
-                    TextInput::make('journal_or_publisher')
-                        ->label('Nama Jurnal / Penerbit / Konferensi')
-                        ->maxLength(255)
-                        ->columnSpanFull(),
+                        TextInput::make('journal_or_publisher')
+                            ->label('Nama Jurnal / Penerbit / Konferensi')
+                            ->maxLength(255)
+                            ->columnSpanFull(),
 
-                    TextInput::make('volume')
-                        ->label('Volume')
-                        ->maxLength(50),
+                        TextInput::make('volume')
+                            ->label('Volume')
+                            ->maxLength(50),
 
-                    TextInput::make('issue')
-                        ->label('Nomor / Issue')
-                        ->maxLength(50),
+                        TextInput::make('issue')
+                            ->label('Nomor / Issue')
+                            ->maxLength(50),
 
-                    TextInput::make('pages')
-                        ->label('Halaman')
-                        ->maxLength(50),
+                        TextInput::make('pages')
+                            ->label('Halaman')
+                            ->maxLength(50),
 
-                    TextInput::make('isbn_issn')
-                        ->label('ISSN / ISBN')
-                        ->maxLength(100),
+                        TextInput::make('isbn_issn')
+                            ->label('ISSN / ISBN')
+                            ->maxLength(100),
 
-                    TextInput::make('doi')
-                        ->label('DOI')
-                        ->maxLength(255),
+                        TextInput::make('doi')
+                            ->label('DOI')
+                            ->maxLength(255),
 
-                    TextInput::make('indexing_label')
-                        ->label('Label Indeksasi (Terverifikasi)')
-                        ->maxLength(100)
-                        ->helperText('Isi hanya berdasarkan indeksasi yang dapat diverifikasi.'),
+                        TextInput::make('indexing_label')
+                            ->label('Label Indeksasi (Terverifikasi)')
+                            ->maxLength(100)
+                            ->helperText('Isi hanya berdasarkan indeksasi yang dapat diverifikasi.'),
 
-                    Toggle::make('is_indexing_verified')
-                        ->label('Indeksasi Terverifikasi'),
-                ]),
+                        Toggle::make('is_indexing_verified')
+                            ->label('Indeksasi Terverifikasi'),
+                    ]),
 
-            Section::make('Tautan Sumber & Abstrak')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('official_url')
-                        ->label('Tautan Sumber Resmi')
-                        ->url()
-                        ->maxLength(255),
+                Section::make('Tautan Sumber & Abstrak')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('official_url')
+                            ->label('Tautan Sumber Resmi')
+                            ->url()
+                            ->maxLength(255),
 
-                    TextInput::make('pdf_url')
-                        ->label('Tautan PDF Resmi (Opsional)')
-                        ->url()
-                        ->maxLength(255),
+                        TextInput::make('pdf_url')
+                            ->label('Tautan PDF Resmi (Opsional)')
+                            ->url()
+                            ->maxLength(255),
 
-                    Textarea::make('abstract')
-                        ->label('Abstrak')
-                        ->rows(4)
-                        ->columnSpanFull(),
+                        Textarea::make('abstract')
+                            ->label('Abstrak')
+                            ->rows(4)
+                            ->columnSpanFull(),
 
-                    Toggle::make('show_abstract_publicly')
-                        ->label('Tampilkan Abstrak di Halaman Publik')
-                        ->default(true)
-                        ->columnSpanFull(),
-                ]),
+                        Toggle::make('show_abstract_publicly')
+                            ->label('Tampilkan Abstrak di Halaman Publik')
+                            ->default(true)
+                            ->columnSpanFull(),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'translated_title' => ['label' => 'Judul Terjemahan (Pendamping, Opsional)', 'source_field' => 'title'],
-            'abstract' => ['label' => 'Abstrak', 'type' => 'textarea', 'rows' => 5],
-        ]),
+                FeaturedSchema::formSection(withHome: true, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'translated_title' => ['label' => 'Judul Terjemahan (Pendamping, Opsional)', 'source_field' => 'title'],
+                'abstract' => ['label' => 'Abstrak', 'type' => 'textarea', 'rows' => 5],
+            ]),
         ]);
     }
 

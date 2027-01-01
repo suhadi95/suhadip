@@ -137,6 +137,49 @@
         </nav>
 
         <div class="flex shrink-0 items-center gap-2">
+            <div class="relative hidden lg:block" data-header-search>
+                <button
+                    type="button"
+                    data-header-search-toggle
+                    aria-expanded="false"
+                    aria-controls="desktop-header-search-panel"
+                    aria-label="{{ __('nav.search_open') }}"
+                    title="{{ __('nav.search') }}"
+                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-line bg-surface-soft text-ink transition-colors hover:bg-brand-100 hover:text-brand-900"
+                >
+                    <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <circle cx="11" cy="11" r="7" />
+                        <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                    </svg>
+                </button>
+
+                <div
+                    id="desktop-header-search-panel"
+                    data-header-search-panel
+                    hidden
+                    class="absolute right-0 top-full z-50 mt-2 w-80 rounded-md border border-line bg-surface p-3 shadow-lg"
+                >
+                    <form method="GET" action="{{ route('search.index') }}" role="search" aria-label="{{ __('pages.search.form_label') }}" class="flex items-center gap-2">
+                        <label for="desktop-header-search-input" class="sr-only">{{ __('pages.search.input_label') }}</label>
+                        <input
+                            id="desktop-header-search-input"
+                            data-header-search-input
+                            type="search"
+                            name="q"
+                            maxlength="100"
+                            placeholder="{{ __('nav.search_placeholder') }}"
+                            class="min-h-[40px] w-full flex-1 rounded-md border border-line bg-canvas px-3 text-sm text-ink placeholder:text-muted focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/25"
+                        >
+                        <button
+                            type="submit"
+                            class="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-md bg-brand-700 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                        >
+                            {{ __('common.search') }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+
             <div class="hidden items-center gap-2 lg:flex">
                 <x-public.header-controls
                     menu-id="desktop-language-switcher-menu"
@@ -184,6 +227,24 @@
             </div>
 
             <nav aria-label="{{ __('nav.mobile_menu_drawer') }}" class="flex-1 overflow-y-auto px-4 py-4">
+                <form method="GET" action="{{ route('search.index') }}" role="search" aria-label="{{ __('pages.search.form_label') }}" class="mb-4 flex items-center gap-2">
+                    <label for="mobile-drawer-search-input" class="sr-only">{{ __('pages.search.input_label') }}</label>
+                    <input
+                        id="mobile-drawer-search-input"
+                        type="search"
+                        name="q"
+                        maxlength="100"
+                        placeholder="{{ __('nav.search_placeholder') }}"
+                        class="min-h-[44px] w-full flex-1 rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-muted focus:border-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-700/25"
+                    >
+                    <button
+                        type="submit"
+                        class="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-md bg-brand-700 px-3.5 text-sm font-semibold text-white hover:bg-brand-800"
+                    >
+                        {{ __('common.search') }}
+                    </button>
+                </form>
+
                 <ul class="space-y-1">
                     @foreach ($mobileNavItems as $item)
                         <li>

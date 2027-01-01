@@ -37,8 +37,10 @@ use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\Tag;
 use App\Models\TeachingActivity;
+use App\Services\CvPdfGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PublicPagesTest extends TestCase
@@ -99,10 +101,13 @@ class PublicPagesTest extends TestCase
             ->assertNotFound()
             ->assertSee('CV Publik Belum Tersedia');
 
-        Storage::disk('public')->put('profiles/cv-public/public-cv.pdf', '%PDF-1.4 public');
-        $profile->update(['public_cv_path' => 'profiles/cv-public/public-cv.pdf']);
+        app(CvPdfGeneratorService::class)->sync('full');
 
         $this->get('/cv')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->get('/cv?locale=en')
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
     }
@@ -423,12 +428,14 @@ class PublicPagesTest extends TestCase
             ->assertSee('Konten aman.')
             ->assertDontSee('<script>alert(1)</script>', false);
 
-        $this->get('/id/kontak')
+        $contactResponse = $this->get('/id/kontak')
             ->assertOk()
             ->assertSee('publik@example.test')
             ->assertSee('ORCID Resmi')
-            ->assertDontSee('Tautan Privat')
-            ->assertDontSee('<form', false);
+            ->assertDontSee('Tautan Privat');
+
+        $mainContent = Str::between($contactResponse->getContent(), '<main', '</main>');
+        $this->assertStringNotContainsString('<form', $mainContent);
     }
 
     public function test_profile_page_renders_clickable_external_academic_identities_including_google_scholar(): void

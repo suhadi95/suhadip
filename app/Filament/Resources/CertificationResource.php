@@ -50,77 +50,77 @@ class CertificationResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Detail Sertifikasi / Pengembangan Profesional')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('record_type')
-                        ->label('Jenis Catatan')
-                        ->options(CertificationRecordType::class)
-                        ->default(CertificationRecordType::Certification)
-                        ->required(),
+                        Select::make('record_type')
+                            ->label('Jenis Catatan')
+                            ->options(CertificationRecordType::class)
+                            ->default(CertificationRecordType::Certification)
+                            ->required(),
 
-                    TextInput::make('title')
-                        ->label('Nama Sertifikasi / Pelatihan / Kursus')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('title')
+                            ->label('Nama Sertifikasi / Pelatihan / Kursus')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('issuer')
-                        ->label('Lembaga Penerbit / Penyelenggara')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('issuer')
+                            ->label('Lembaga Penerbit / Penyelenggara')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('credential_number')
-                        ->label('Nomor Kredensial (Opsional)')
-                        ->maxLength(150),
+                        TextInput::make('credential_number')
+                            ->label('Nomor Kredensial (Opsional)')
+                            ->maxLength(150),
 
-                    TextInput::make('credential_url')
-                        ->label('Tautan Verifikasi Kredensial (Opsional)')
-                        ->url()
-                        ->maxLength(255),
+                        TextInput::make('credential_url')
+                            ->label('Tautan Verifikasi Kredensial (Opsional)')
+                            ->url()
+                            ->maxLength(255),
 
-                    DatePicker::make('issue_date')
-                        ->label('Tanggal Terbit / Pelaksanaan')
-                        ->native(false),
+                        DatePicker::make('issue_date')
+                            ->label('Tanggal Terbit / Pelaksanaan')
+                            ->native(false),
 
-                    DatePicker::make('expiry_date')
-                        ->label('Tanggal Berlaku Hingga')
-                        ->native(false)
-                        ->afterOrEqual('issue_date')
-                        ->disabled(fn (Get $get): bool => (bool) $get('does_not_expire')),
+                        DatePicker::make('expiry_date')
+                            ->label('Tanggal Berlaku Hingga')
+                            ->native(false)
+                            ->afterOrEqual('issue_date')
+                            ->disabled(fn (Get $get): bool => (bool) $get('does_not_expire')),
 
-                    Toggle::make('does_not_expire')
-                        ->label('Berlaku Seumur Hidup / Tidak Kedaluwarsa')
-                        ->live()
-                        ->columnSpanFull(),
+                        Toggle::make('does_not_expire')
+                            ->label('Berlaku Seumur Hidup / Tidak Kedaluwarsa')
+                            ->live()
+                            ->columnSpanFull(),
 
-                    Textarea::make('description')
-                        ->label('Deskripsi Singkat')
-                        ->rows(3)
-                        ->columnSpanFull(),
+                        Textarea::make('description')
+                            ->label('Deskripsi Singkat')
+                            ->rows(3)
+                            ->columnSpanFull(),
 
-                    FileUpload::make('private_certificate_path')
-                        ->label('Berkas Sertifikat Privat (PDF)')
-                        ->disk('local')
-                        ->directory('private/certifications')
-                        ->acceptedFileTypes(['application/pdf'])
-                        ->maxSize(10240)
-                        ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.')
-                        ->columnSpanFull(),
-                ]),
+                        FileUpload::make('private_certificate_path')
+                            ->label('Berkas Sertifikat Privat (PDF)')
+                            ->disk('local')
+                            ->directory('private/certifications')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->maxSize(10240)
+                            ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.')
+                            ->columnSpanFull(),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Nama Sertifikasi / Pelatihan / Kursus'],
-            'issuer' => ['label' => 'Lembaga Penerbit / Penyelenggara'],
-            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: false, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Nama Sertifikasi / Pelatihan / Kursus'],
+                'issuer' => ['label' => 'Lembaga Penerbit / Penyelenggara'],
+                'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

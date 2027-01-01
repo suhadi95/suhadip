@@ -25,7 +25,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -53,110 +52,110 @@ class IntellectualPropertyResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Data HKI & Status Hukum')
-                ->description('Status hukum wajib mengikuti proses resmi dan jenis HKI yang sebenarnya.')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->description('Status hukum wajib mengikuti proses resmi dan jenis HKI yang sebenarnya.')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('ip_type')
-                        ->label('Jenis HKI')
-                        ->options(IpType::class)
-                        ->required(),
+                        Select::make('ip_type')
+                            ->label('Jenis HKI')
+                            ->options(IpType::class)
+                            ->required(),
 
-                    TextInput::make('title')
-                        ->label('Judul Karya / Invensi')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?IntellectualProperty $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
-                        ->columnSpanFull(),
+                        TextInput::make('title')
+                            ->label('Judul Karya / Invensi')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?IntellectualProperty $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
+                            ->columnSpanFull(),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->columnSpanFull(),
 
-                    Select::make('legal_status')
-                        ->label('Status Hukum')
-                        ->options(IpLegalStatus::class)
-                        ->default(IpLegalStatus::Filed)
-                        ->required(),
+                        Select::make('legal_status')
+                            ->label('Status Hukum')
+                            ->options(IpLegalStatus::class)
+                            ->default(IpLegalStatus::Filed)
+                            ->required(),
 
-                    TextInput::make('application_number')
-                        ->label('Nomor Permohonan')
-                        ->maxLength(120),
+                        TextInput::make('application_number')
+                            ->label('Nomor Permohonan')
+                            ->maxLength(120),
 
-                    TextInput::make('certificate_number')
-                        ->label('Nomor Pencatatan / Sertifikat')
-                        ->maxLength(120),
+                        TextInput::make('certificate_number')
+                            ->label('Nomor Pencatatan / Sertifikat')
+                            ->maxLength(120),
 
-                    DatePicker::make('application_date')
-                        ->label('Tanggal Permohonan')
-                        ->native(false),
+                        DatePicker::make('application_date')
+                            ->label('Tanggal Permohonan')
+                            ->native(false),
 
-                    DatePicker::make('grant_date')
-                        ->label('Tanggal Pencatatan / Granted')
-                        ->native(false)
-                        ->afterOrEqual('application_date'),
+                        DatePicker::make('grant_date')
+                            ->label('Tanggal Pencatatan / Granted')
+                            ->native(false)
+                            ->afterOrEqual('application_date'),
 
-                    TextInput::make('creator')
-                        ->label('Pencipta / Inventor')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('creator')
+                            ->label('Pencipta / Inventor')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('rights_holder')
-                        ->label('Pemegang Hak')
-                        ->maxLength(255),
+                        TextInput::make('rights_holder')
+                            ->label('Pemegang Hak')
+                            ->maxLength(255),
 
-                    TextInput::make('official_url')
-                        ->label('Tautan Basis Data Resmi (PDKI / DJKI)')
-                        ->url()
-                        ->maxLength(255),
+                        TextInput::make('official_url')
+                            ->label('Tautan Basis Data Resmi (PDKI / DJKI)')
+                            ->url()
+                            ->maxLength(255),
 
-                    Textarea::make('contribution')
-                        ->label('Ringkasan Karya / Kontribusi')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('contribution')
+                            ->label('Ringkasan Karya / Kontribusi')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            Section::make('Dokumen Sertifikat HKI')
-                ->columns(2)
-                ->schema([
-                    Toggle::make('show_certificate_publicly')
-                        ->label('Izinkan Tampilkan Sertifikat Publik')
-                        ->default(false)
-                        ->columnSpanFull(),
+                Section::make('Dokumen Sertifikat HKI')
+                    ->columns(2)
+                    ->schema([
+                        Toggle::make('show_certificate_publicly')
+                            ->label('Izinkan Tampilkan Sertifikat Publik')
+                            ->default(false)
+                            ->columnSpanFull(),
 
-                    FileUpload::make('public_certificate_path')
-                        ->label('Sertifikat HKI Publik (Opsional)')
-                        ->disk('public')
-                        ->directory('ip/certificates-public')
-                        ->acceptedFileTypes(['application/pdf', 'image/png', 'image/jpeg'])
-                        ->maxSize(5120),
+                        FileUpload::make('public_certificate_path')
+                            ->label('Sertifikat HKI Publik (Opsional)')
+                            ->disk('public')
+                            ->directory('ip/certificates-public')
+                            ->acceptedFileTypes(['application/pdf', 'image/png', 'image/jpeg'])
+                            ->maxSize(5120),
 
-                    FileUpload::make('private_certificate_path')
-                        ->label('Sertifikat HKI Privat (PDF)')
-                        ->disk('local')
-                        ->directory('private/ip/certificates')
-                        ->acceptedFileTypes(['application/pdf'])
-                        ->maxSize(10240)
-                        ->helperText('Disimpan di private storage untuk arsip internal.'),
-                ]),
+                        FileUpload::make('private_certificate_path')
+                            ->label('Sertifikat HKI Privat (PDF)')
+                            ->disk('local')
+                            ->directory('private/ip/certificates')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->maxSize(10240)
+                            ->helperText('Disimpan di private storage untuk arsip internal.'),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Judul Karya / Invensi'],
-            'contribution' => ['label' => 'Ringkasan Karya / Kontribusi', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: true, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Judul Karya / Invensi'],
+                'contribution' => ['label' => 'Ringkasan Karya / Kontribusi', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

@@ -14,7 +14,7 @@ Laravel 13, PHP 8.3+ (terverifikasi lokal PHP 8.6.1), Filament 5, Livewire 4, Bl
 ## Product constraints
 - This is a personal academic portfolio, not a university information system.
 - No student accounts, grading, attendance, LMS, or promotion workflow in MVP.
-- No contact form, global search, or RSS/Atom feeds in MVP (use per-page filter/search on Publications, Articles, and Digital Works as needed).
+- No contact form or RSS/Atom feeds in MVP (global search is enabled post-MVP at `/{locale}/cari`, alongside per-page filter/search on Publications, Articles, and Digital Works).
 - Public content on independent main entities must be Published and `published_at <= now()`.
 - Child relation records follow their parent's publication status; avoid unnecessary `status` and `published_at` on relation tables.
 - Draft and Archived content must never appear in public routes, search/filters, or sitemap.

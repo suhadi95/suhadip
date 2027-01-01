@@ -17,6 +17,7 @@ return [
     'document_aria_label' => 'Curriculum Vitae Document',
     'print_button' => 'Print / Save as PDF',
     'download_pdf_button' => 'Download PDF File',
+    'last_updated' => 'Last updated :date',
     'empty_profile_title' => 'Academic Profile Not Published Yet',
     'empty_profile_description' => 'Curriculum Vitae data will appear automatically once the primary profile is published via the admin panel.',
     'photo_alt' => 'Photo of :name',

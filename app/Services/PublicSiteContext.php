@@ -6,6 +6,7 @@ use App\Models\Profile;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\SocialMediaAccount;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -122,10 +123,43 @@ class PublicSiteContext
             ?: __('pages.home.fallback_name');
     }
 
-    public function hasPublicCv(): bool
+    public function generatedCvPath(?string $locale = null): ?string
     {
-        $path = $this->primaryProfile()?->public_cv_path;
+        $targetLocale = $locale ?? app()->getLocale();
+        $settings = $this->settings();
 
-        return filled($path) && Storage::disk('public')->exists($path);
+        $path = $targetLocale === 'en'
+            ? ($settings?->generated_cv_en_path ?: $settings?->generated_cv_id_path)
+            : ($settings?->generated_cv_id_path ?: $settings?->generated_cv_en_path);
+
+        if (filled($path) && Storage::disk('public')->exists($path)) {
+            return $path;
+        }
+
+        return null;
+    }
+
+    public function hasPublicCv(?string $locale = null): bool
+    {
+        return $this->generatedCvPath($locale) !== null;
+    }
+
+    public function generatedCvUpdatedAt(): ?Carbon
+    {
+        if (! $this->hasPublicCv()) {
+            return null;
+        }
+
+        return $this->settings()?->generated_cv_updated_at;
+    }
+
+    public function reset(): void
+    {
+        $this->profile = null;
+        $this->profileResolved = false;
+        $this->settings = null;
+        $this->settingsResolved = false;
+        $this->footerLinks = null;
+        $this->socialMediaAccounts = null;
     }
 }

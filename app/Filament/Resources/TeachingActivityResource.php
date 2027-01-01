@@ -48,82 +48,82 @@ class TeachingActivityResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Detail Pengajaran')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('course_id')
-                        ->label('Mata Kuliah Terdaftar (Opsional)')
-                        ->relationship('course', 'name')
-                        ->searchable()
-                        ->preload()
-                        ->nullable()
-                        ->live()
-                        ->afterStateUpdated(function (?int $state, Get $get, Set $set): void {
-                            if ($state && blank($get('course_title'))) {
-                                $course = Course::find($state);
-                                if ($course) {
-                                    $set('course_title', $course->name);
+                        Select::make('course_id')
+                            ->label('Mata Kuliah Terdaftar (Opsional)')
+                            ->relationship('course', 'name')
+                            ->searchable()
+                            ->preload()
+                            ->nullable()
+                            ->live()
+                            ->afterStateUpdated(function (?int $state, Get $get, Set $set): void {
+                                if ($state && blank($get('course_title'))) {
+                                    $course = Course::find($state);
+                                    if ($course) {
+                                        $set('course_title', $course->name);
+                                    }
                                 }
-                            }
-                        }),
+                            }),
 
-                    TextInput::make('course_title')
-                        ->label('Nama Mata Kuliah yang Diampu')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('course_title')
+                            ->label('Nama Mata Kuliah yang Diampu')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('academic_year')
-                        ->label('Tahun Akademik')
-                        ->placeholder('Mis. 2025/2026')
-                        ->required()
-                        ->maxLength(20),
+                        TextInput::make('academic_year')
+                            ->label('Tahun Akademik')
+                            ->placeholder('Mis. 2025/2026')
+                            ->required()
+                            ->maxLength(20),
 
-                    Select::make('semester')
-                        ->label('Semester')
-                        ->options([
-                            'ganjil' => 'Ganjil',
-                            'genap' => 'Genap',
-                            'pendek' => 'Semester Pendek',
-                            'lainnya' => 'Lainnya',
-                        ])
-                        ->default('ganjil')
-                        ->required(),
+                        Select::make('semester')
+                            ->label('Semester')
+                            ->options([
+                                'ganjil' => 'Ganjil',
+                                'genap' => 'Genap',
+                                'pendek' => 'Semester Pendek',
+                                'lainnya' => 'Lainnya',
+                            ])
+                            ->default('ganjil')
+                            ->required(),
 
-                    TextInput::make('role')
-                        ->label('Peran Pengajaran')
-                        ->default('Pengampu')
-                        ->required()
-                        ->maxLength(100),
+                        TextInput::make('role')
+                            ->label('Peran Pengajaran')
+                            ->default('Pengampu')
+                            ->required()
+                            ->maxLength(100),
 
-                    TextInput::make('program_study')
-                        ->label('Program Studi')
-                        ->maxLength(255),
+                        TextInput::make('program_study')
+                            ->label('Program Studi')
+                            ->maxLength(255),
 
-                    TextInput::make('institution')
-                        ->label('Institusi')
-                        ->maxLength(255),
+                        TextInput::make('institution')
+                            ->label('Institusi')
+                            ->maxLength(255),
 
-                    Textarea::make('description')
-                        ->label('Keterangan')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Keterangan')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'course_title' => ['label' => 'Nama Mata Kuliah yang Diampu'],
-            'role' => ['label' => 'Peran Pengajaran'],
-            'program_study' => ['label' => 'Program Studi'],
-            'institution' => ['label' => 'Institusi'],
-            'description' => ['label' => 'Keterangan', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: false, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'course_title' => ['label' => 'Nama Mata Kuliah yang Diampu'],
+                'role' => ['label' => 'Peran Pengajaran'],
+                'program_study' => ['label' => 'Program Studi'],
+                'institution' => ['label' => 'Institusi'],
+                'description' => ['label' => 'Keterangan', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

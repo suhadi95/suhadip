@@ -47,76 +47,76 @@ class ExperienceResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Detail Pengalaman')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('experience_type')
-                        ->label('Kategori Pengalaman')
-                        ->options([
-                            'academic' => 'Akademik / Struktural Kampus',
-                            'industry' => 'Industri / Praktisi',
-                            'organization' => 'Organisasi Profesi',
-                            'consulting' => 'Konsultansi / Tenaga Ahli',
-                            'other' => 'Lainnya',
-                        ])
-                        ->default('academic')
-                        ->required(),
+                        Select::make('experience_type')
+                            ->label('Kategori Pengalaman')
+                            ->options([
+                                'academic' => 'Akademik / Struktural Kampus',
+                                'industry' => 'Industri / Praktisi',
+                                'organization' => 'Organisasi Profesi',
+                                'consulting' => 'Konsultansi / Tenaga Ahli',
+                                'other' => 'Lainnya',
+                            ])
+                            ->default('academic')
+                            ->required(),
 
-                    TextInput::make('title')
-                        ->label('Jabatan / Peran')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('title')
+                            ->label('Jabatan / Peran')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('organization')
-                        ->label('Institusi / Organisasi')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('organization')
+                            ->label('Institusi / Organisasi')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('location')
-                        ->label('Lokasi')
-                        ->maxLength(255),
+                        TextInput::make('location')
+                            ->label('Lokasi')
+                            ->maxLength(255),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan Tampil')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan Tampil')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    DatePicker::make('start_date')
-                        ->label('Tanggal Mulai')
-                        ->native(false),
+                        DatePicker::make('start_date')
+                            ->label('Tanggal Mulai')
+                            ->native(false),
 
-                    DatePicker::make('end_date')
-                        ->label('Tanggal Selesai')
-                        ->native(false)
-                        ->afterOrEqual('start_date')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
+                        DatePicker::make('end_date')
+                            ->label('Tanggal Selesai')
+                            ->native(false)
+                            ->afterOrEqual('start_date')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
 
-                    Toggle::make('is_current')
-                        ->label('Masih Menjabat / Aktif')
-                        ->live()
-                        ->columnSpanFull(),
+                        Toggle::make('is_current')
+                            ->label('Masih Menjabat / Aktif')
+                            ->live()
+                            ->columnSpanFull(),
 
-                    Textarea::make('description')
-                        ->label('Deskripsi Tugas & Kontribusi')
-                        ->rows(4)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Deskripsi Tugas & Kontribusi')
+                            ->rows(4)
+                            ->columnSpanFull(),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Jabatan / Peran'],
-            'organization' => ['label' => 'Institusi / Organisasi'],
-            'location' => ['label' => 'Lokasi'],
-            'description' => ['label' => 'Deskripsi Tugas & Kontribusi', 'type' => 'textarea', 'rows' => 4],
-        ]),
+                FeaturedSchema::formSection(withHome: false, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Jabatan / Peran'],
+                'organization' => ['label' => 'Institusi / Organisasi'],
+                'location' => ['label' => 'Lokasi'],
+                'description' => ['label' => 'Deskripsi Tugas & Kontribusi', 'type' => 'textarea', 'rows' => 4],
+            ]),
         ]);
     }
 

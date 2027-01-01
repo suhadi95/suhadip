@@ -11,10 +11,12 @@ use App\Http\Controllers\Public\ProfessionalPortfolioController;
 use App\Http\Controllers\Public\ProfileController;
 use App\Http\Controllers\Public\PublicationController;
 use App\Http\Controllers\Public\RobotsController;
+use App\Http\Controllers\Public\SearchController;
 use App\Http\Controllers\Public\SitemapController;
 use App\Http\Controllers\Public\TridarmaController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SetPublicLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('{locale}')
@@ -67,6 +69,9 @@ Route::prefix('{locale}')
 
         Route::get('/kontak', ContactController::class)->name('contact.index');
         Route::get('/curriculum-vitae', CurriculumVitaeController::class)->name('cv.show');
+        Route::get('/cari', SearchController::class)
+            ->middleware('throttle:60,1')
+            ->name('search.index');
     });
 
 Route::get('/cv', CvController::class)->name('cv.download');
@@ -74,7 +79,7 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 // Legacy unprefixed public URLs: matched so web middleware (HandleSlugRedirects) executes 301 redirects cleanly.
-Route::get('/', function (\Illuminate\Http\Request $request) {
+Route::get('/', function (Request $request) {
     $target = '/'.config('localization.default_locale', 'id');
     if (filled($query = $request->getQueryString())) {
         $target .= '?'.$query;
@@ -83,7 +88,7 @@ Route::get('/', function (\Illuminate\Http\Request $request) {
     return redirect()->to($target, 301);
 })->name('legacy.home');
 
-Route::get('/{legacyPath}', function (\Illuminate\Http\Request $request, string $legacyPath) {
+Route::get('/{legacyPath}', function (Request $request, string $legacyPath) {
     $target = '/'.config('localization.default_locale', 'id').'/'.$legacyPath;
     if (filled($query = $request->getQueryString())) {
         $target .= '?'.$query;
@@ -91,7 +96,7 @@ Route::get('/{legacyPath}', function (\Illuminate\Http\Request $request, string 
 
     return redirect()->to($target, 301);
 })
-    ->where('legacyPath', '^(profil|tridarma|publikasi|portofolio-profesional|karya-digital|artikel|kontak|curriculum-vitae)(/.*)?$')
+    ->where('legacyPath', '^(profil|tridarma|publikasi|portofolio-profesional|karya-digital|artikel|kontak|curriculum-vitae|cari)(/.*)?$')
     ->name('legacy.redirect');
 
 Route::middleware(['auth', EnsureUserIsAdmin::class])

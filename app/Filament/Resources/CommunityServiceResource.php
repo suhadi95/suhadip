@@ -25,7 +25,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -52,119 +51,119 @@ class CommunityServiceResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Informasi Pengabdian kepada Masyarakat')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    TextInput::make('role')
-                        ->label('Peran')
-                        ->default('Ketua')
-                        ->required()
-                        ->maxLength(100),
+                        TextInput::make('role')
+                            ->label('Peran')
+                            ->default('Ketua')
+                            ->required()
+                            ->maxLength(100),
 
-                    TextInput::make('title')
-                        ->label('Judul Kegiatan')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?CommunityService $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
-                        ->columnSpanFull(),
+                        TextInput::make('title')
+                            ->label('Judul Kegiatan')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?CommunityService $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
+                            ->columnSpanFull(),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->columnSpanFull(),
 
-                    TextInput::make('service_type')
-                        ->label('Jenis Pengabdian')
-                        ->maxLength(100),
+                        TextInput::make('service_type')
+                            ->label('Jenis Pengabdian')
+                            ->maxLength(100),
 
-                    TextInput::make('scheme')
-                        ->label('Skema')
-                        ->maxLength(255),
+                        TextInput::make('scheme')
+                            ->label('Skema')
+                            ->maxLength(255),
 
-                    TextInput::make('start_year')
-                        ->label('Tahun Mulai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 5),
+                        TextInput::make('start_year')
+                            ->label('Tahun Mulai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 5),
 
-                    TextInput::make('end_year')
-                        ->label('Tahun Selesai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 10)
-                        ->gte('start_year')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
+                        TextInput::make('end_year')
+                            ->label('Tahun Selesai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 10)
+                            ->gte('start_year')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
 
-                    DatePicker::make('start_date')
-                        ->label('Tanggal Mulai')
-                        ->native(false),
+                        DatePicker::make('start_date')
+                            ->label('Tanggal Mulai')
+                            ->native(false),
 
-                    DatePicker::make('end_date')
-                        ->label('Tanggal Selesai')
-                        ->native(false)
-                        ->afterOrEqual('start_date')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
+                        DatePicker::make('end_date')
+                            ->label('Tanggal Selesai')
+                            ->native(false)
+                            ->afterOrEqual('start_date')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
 
-                    Toggle::make('is_ongoing')
-                        ->label('Sedang Berjalan')
-                        ->live(),
+                        Toggle::make('is_ongoing')
+                            ->label('Sedang Berjalan')
+                            ->live(),
 
-                    TextInput::make('partner')
-                        ->label('Mitra Pengabdian')
-                        ->maxLength(255),
+                        TextInput::make('partner')
+                            ->label('Mitra Pengabdian')
+                            ->maxLength(255),
 
-                    TextInput::make('location')
-                        ->label('Lokasi Kegiatan')
-                        ->maxLength(255),
+                        TextInput::make('location')
+                            ->label('Lokasi Kegiatan')
+                            ->maxLength(255),
 
-                    TextInput::make('funding_source')
-                        ->label('Sumber Dana Publik (Opsional)')
-                        ->maxLength(255),
+                        TextInput::make('funding_source')
+                            ->label('Sumber Dana Publik (Opsional)')
+                            ->maxLength(255),
 
-                    TextInput::make('public_url')
-                        ->label('Tautan Publik (Opsional)')
-                        ->url()
-                        ->maxLength(255),
-                ]),
+                        TextInput::make('public_url')
+                            ->label('Tautan Publik (Opsional)')
+                            ->url()
+                            ->maxLength(255),
+                    ]),
 
-            Section::make('Ringkasan & Luaran')
-                ->schema([
-                    Textarea::make('summary')
-                        ->label('Ringkasan')
-                        ->rows(3),
+                Section::make('Ringkasan & Luaran')
+                    ->schema([
+                        Textarea::make('summary')
+                            ->label('Ringkasan')
+                            ->rows(3),
 
-                    RichEditor::make('description')
-                        ->label('Uraian Kegiatan'),
+                        RichEditor::make('description')
+                            ->label('Uraian Kegiatan'),
 
-                    Textarea::make('outputs')
-                        ->label('Luaran Kegiatan')
-                        ->rows(3),
-                ]),
+                        Textarea::make('outputs')
+                            ->label('Luaran Kegiatan')
+                            ->rows(3),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Judul Kegiatan'],
-            'service_type' => ['label' => 'Jenis Pengabdian'],
-            'scheme' => ['label' => 'Skema'],
-            'role' => ['label' => 'Peran'],
-            'partner' => ['label' => 'Mitra Pengabdian'],
-            'location' => ['label' => 'Lokasi Kegiatan'],
-            'funding_source' => ['label' => 'Sumber Dana Publik'],
-            'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
-            'description' => ['label' => 'Uraian Kegiatan', 'type' => 'rich_editor'],
-            'outputs' => ['label' => 'Luaran Kegiatan', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: true, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Judul Kegiatan'],
+                'service_type' => ['label' => 'Jenis Pengabdian'],
+                'scheme' => ['label' => 'Skema'],
+                'role' => ['label' => 'Peran'],
+                'partner' => ['label' => 'Mitra Pengabdian'],
+                'location' => ['label' => 'Lokasi Kegiatan'],
+                'funding_source' => ['label' => 'Sumber Dana Publik'],
+                'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
+                'description' => ['label' => 'Uraian Kegiatan', 'type' => 'rich_editor'],
+                'outputs' => ['label' => 'Luaran Kegiatan', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

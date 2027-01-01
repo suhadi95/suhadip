@@ -67,10 +67,13 @@
                     </a>
                     @if ($siteContext->hasPublicCv())
                         <a
-                            href="{{ route('cv.download') }}"
+                            href="{{ route('cv.download', ['locale' => app()->getLocale()]) }}"
                             class="inline-flex min-h-[44px] items-center px-3 py-2.5 text-sm font-semibold text-brand-800 underline decoration-line underline-offset-4 hover:decoration-brand-800"
                         >
-                            {{ __('pages.home.download_cv') }}
+                            <span>{{ __('pages.home.download_cv') }}</span>
+                            @if ($cvUpdatedAt = $siteContext->generatedCvUpdatedAt())
+                                <span class="ml-1.5 text-xs font-normal text-muted no-underline">· {{ $cvUpdatedAt->translatedFormat('j M Y') }}</span>
+                            @endif
                         </a>
                     @endif
                 </div>

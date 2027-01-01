@@ -25,7 +25,6 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
@@ -52,115 +51,115 @@ class ResearchResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Informasi Penelitian')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    TextInput::make('role')
-                        ->label('Peran')
-                        ->default('Ketua')
-                        ->required()
-                        ->maxLength(100),
+                        TextInput::make('role')
+                            ->label('Peran')
+                            ->default('Ketua')
+                            ->required()
+                            ->maxLength(100),
 
-                    TextInput::make('title')
-                        ->label('Judul Penelitian')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Research $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
-                        ->columnSpanFull(),
+                        TextInput::make('title')
+                            ->label('Judul Penelitian')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Research $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null)
+                            ->columnSpanFull(),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->columnSpanFull(),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->columnSpanFull(),
 
-                    TextInput::make('research_type')
-                        ->label('Jenis Penelitian')
-                        ->maxLength(100),
+                        TextInput::make('research_type')
+                            ->label('Jenis Penelitian')
+                            ->maxLength(100),
 
-                    TextInput::make('scheme')
-                        ->label('Skema')
-                        ->maxLength(255),
+                        TextInput::make('scheme')
+                            ->label('Skema')
+                            ->maxLength(255),
 
-                    TextInput::make('start_year')
-                        ->label('Tahun Mulai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 5),
+                        TextInput::make('start_year')
+                            ->label('Tahun Mulai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 5),
 
-                    TextInput::make('end_year')
-                        ->label('Tahun Selesai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 10)
-                        ->gte('start_year')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
+                        TextInput::make('end_year')
+                            ->label('Tahun Selesai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 10)
+                            ->gte('start_year')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
 
-                    DatePicker::make('start_date')
-                        ->label('Tanggal Mulai')
-                        ->native(false),
+                        DatePicker::make('start_date')
+                            ->label('Tanggal Mulai')
+                            ->native(false),
 
-                    DatePicker::make('end_date')
-                        ->label('Tanggal Selesai')
-                        ->native(false)
-                        ->afterOrEqual('start_date')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
+                        DatePicker::make('end_date')
+                            ->label('Tanggal Selesai')
+                            ->native(false)
+                            ->afterOrEqual('start_date')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_ongoing')),
 
-                    Toggle::make('is_ongoing')
-                        ->label('Sedang Berjalan')
-                        ->live(),
+                        Toggle::make('is_ongoing')
+                            ->label('Sedang Berjalan')
+                            ->live(),
 
-                    TextInput::make('funding_source')
-                        ->label('Sumber Dana Publik (Opsional)')
-                        ->maxLength(255),
+                        TextInput::make('funding_source')
+                            ->label('Sumber Dana Publik (Opsional)')
+                            ->maxLength(255),
 
-                    TextInput::make('partner')
-                        ->label('Mitra Publik (Opsional)')
-                        ->maxLength(255),
+                        TextInput::make('partner')
+                            ->label('Mitra Publik (Opsional)')
+                            ->maxLength(255),
 
-                    TextInput::make('public_url')
-                        ->label('Tautan Publik (Opsional)')
-                        ->url()
-                        ->maxLength(255)
-                        ->columnSpanFull(),
-                ]),
+                        TextInput::make('public_url')
+                            ->label('Tautan Publik (Opsional)')
+                            ->url()
+                            ->maxLength(255)
+                            ->columnSpanFull(),
+                    ]),
 
-            Section::make('Ringkasan & Luaran')
-                ->schema([
-                    Textarea::make('summary')
-                        ->label('Ringkasan')
-                        ->rows(3),
+                Section::make('Ringkasan & Luaran')
+                    ->schema([
+                        Textarea::make('summary')
+                            ->label('Ringkasan')
+                            ->rows(3),
 
-                    RichEditor::make('description')
-                        ->label('Uraian Penelitian'),
+                        RichEditor::make('description')
+                            ->label('Uraian Penelitian'),
 
-                    Textarea::make('outputs')
-                        ->label('Luaran Penelitian')
-                        ->rows(3),
-                ]),
+                        Textarea::make('outputs')
+                            ->label('Luaran Penelitian')
+                            ->rows(3),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'title' => ['label' => 'Judul Penelitian'],
-            'research_type' => ['label' => 'Jenis Penelitian'],
-            'scheme' => ['label' => 'Skema'],
-            'role' => ['label' => 'Peran'],
-            'funding_source' => ['label' => 'Sumber Dana Publik'],
-            'partner' => ['label' => 'Mitra Publik'],
-            'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
-            'description' => ['label' => 'Uraian Penelitian', 'type' => 'rich_editor'],
-            'outputs' => ['label' => 'Luaran Penelitian', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: true, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'title' => ['label' => 'Judul Penelitian'],
+                'research_type' => ['label' => 'Jenis Penelitian'],
+                'scheme' => ['label' => 'Skema'],
+                'role' => ['label' => 'Peran'],
+                'funding_source' => ['label' => 'Sumber Dana Publik'],
+                'partner' => ['label' => 'Mitra Publik'],
+                'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
+                'description' => ['label' => 'Uraian Penelitian', 'type' => 'rich_editor'],
+                'outputs' => ['label' => 'Luaran Penelitian', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

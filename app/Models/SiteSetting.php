@@ -35,6 +35,10 @@ class SiteSetting extends Model
         'robots_index_enabled',
         'show_home_statistics',
         'default_cv_mode',
+        'download_cv_mode',
+        'generated_cv_id_path',
+        'generated_cv_en_path',
+        'generated_cv_updated_at',
     ];
 
     protected function casts(): array
@@ -42,6 +46,7 @@ class SiteSetting extends Model
         return [
             'robots_index_enabled' => 'boolean',
             'show_home_statistics' => 'boolean',
+            'generated_cv_updated_at' => 'datetime',
         ];
     }
 }

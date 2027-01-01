@@ -19,7 +19,7 @@ Pengguna: mahasiswa, akademisi, peneliti, institusi, masyarakat, administrator.
 - Media, CMS status `draft`/`published`/`archived` pada entitas konten utama independen (data relasi anak mengikuti status induk).
 - SEO dasar, responsive, keamanan file privat, backup.
 
-Di luar MVP: SIAKAD, login mahasiswa, LMS, pengajuan jabatan fungsional, sinkronisasi otomatis SISTER/SINTA/Scholar, multi-tenant, contact form (`contact_messages`), global search, dan RSS/Atom feeds.
+Di luar MVP: SIAKAD, login mahasiswa, LMS, pengajuan jabatan fungsional, sinkronisasi otomatis SISTER/SINTA/Scholar, multi-tenant, contact form (`contact_messages`), dan RSS/Atom feeds. Global search (`/{locale}/cari`) diaktifkan sebagai fitur pasca-MVP yang disetujui pemilik.
 
 Kebutuhan nonfungsional: secure-by-default, server-side validation, authorization, SEO, responsive, accessible, performant, tested, documented. Draft/Archived tidak boleh muncul ke publik (rute publik, filter/pencarian per halaman, maupun sitemap). File sensitif (termasuk CV privat) menggunakan private storage dan tidak pernah dapat diakses melalui endpoint publik.
 

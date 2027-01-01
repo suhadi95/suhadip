@@ -48,76 +48,76 @@ class AcademicPositionResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Detail Jabatan Fungsional / Akademik')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    TextInput::make('position_title')
-                        ->label('Jabatan Akademik')
-                        ->placeholder('Mis. Asisten Ahli, Lektor, Lektor Kepala, Guru Besar')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('position_title')
+                            ->label('Jabatan Akademik')
+                            ->placeholder('Mis. Asisten Ahli, Lektor, Lektor Kepala, Guru Besar')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('rank_grade')
-                        ->label('Pangkat / Golongan')
-                        ->maxLength(100),
+                        TextInput::make('rank_grade')
+                            ->label('Pangkat / Golongan')
+                            ->maxLength(100),
 
-                    TextInput::make('institution')
-                        ->label('Institusi')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('institution')
+                            ->label('Institusi')
+                            ->required()
+                            ->maxLength(255),
 
-                    DatePicker::make('tmt_date')
-                        ->label('TMT Jabatan')
-                        ->native(false)
-                        ->required(),
+                        DatePicker::make('tmt_date')
+                            ->label('TMT Jabatan')
+                            ->native(false)
+                            ->required(),
 
-                    DatePicker::make('end_date')
-                        ->label('Tanggal Berakhir')
-                        ->native(false)
-                        ->afterOrEqual('tmt_date')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
+                        DatePicker::make('end_date')
+                            ->label('Tanggal Berakhir')
+                            ->native(false)
+                            ->afterOrEqual('tmt_date')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
 
-                    Toggle::make('is_current')
-                        ->label('Jabatan Aktif Saat Ini')
-                        ->live(),
+                        Toggle::make('is_current')
+                            ->label('Jabatan Aktif Saat Ini')
+                            ->live(),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan Tampil')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan Tampil')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    TextInput::make('decree_number')
-                        ->label('Nomor SK (Opsional)')
-                        ->maxLength(255),
+                        TextInput::make('decree_number')
+                            ->label('Nomor SK (Opsional)')
+                            ->maxLength(255),
 
-                    FileUpload::make('private_decree_path')
-                        ->label('Berkas SK Privat (PDF)')
-                        ->disk('local')
-                        ->directory('private/academic-positions')
-                        ->acceptedFileTypes(['application/pdf'])
-                        ->maxSize(10240)
-                        ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
+                        FileUpload::make('private_decree_path')
+                            ->label('Berkas SK Privat (PDF)')
+                            ->disk('local')
+                            ->directory('private/academic-positions')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->maxSize(10240)
+                            ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
 
-                    Textarea::make('notes')
-                        ->label('Catatan Publik (Opsional)')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('notes')
+                            ->label('Catatan Publik (Opsional)')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            PublicationStatusSchema::formSection(),
-        ], [
-            'position_title' => ['label' => 'Jabatan Akademik'],
-            'rank_grade' => ['label' => 'Pangkat / Golongan'],
-            'institution' => ['label' => 'Institusi'],
-            'notes' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'position_title' => ['label' => 'Jabatan Akademik'],
+                'rank_grade' => ['label' => 'Pangkat / Golongan'],
+                'institution' => ['label' => 'Institusi'],
+                'notes' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

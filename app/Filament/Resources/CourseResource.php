@@ -48,66 +48,66 @@ class CourseResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Informasi Mata Kuliah')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    TextInput::make('code')
-                        ->label('Kode Mata Kuliah')
-                        ->maxLength(50),
+                        TextInput::make('code')
+                            ->label('Kode Mata Kuliah')
+                            ->maxLength(50),
 
-                    TextInput::make('name')
-                        ->label('Nama Mata Kuliah')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Course $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
+                        TextInput::make('name')
+                            ->label('Nama Mata Kuliah')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Course $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
-                        ->unique(
-                            ignoreRecord: true,
-                            modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('profile_id', $get('profile_id')),
-                        ),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
+                            ->unique(
+                                ignoreRecord: true,
+                                modifyRuleUsing: fn (Unique $rule, Get $get): Unique => $rule->where('profile_id', $get('profile_id')),
+                            ),
 
-                    Select::make('level')
-                        ->label('Jenjang')
-                        ->options([
-                            'D3' => 'D3',
-                            'D4' => 'D4 / Sarjana Terapan',
-                            'S1' => 'S1',
-                            'Profesi' => 'Profesi',
-                            'S2' => 'S2',
-                            'S3' => 'S3',
-                            'Lainnya' => 'Lainnya',
-                        ]),
+                        Select::make('level')
+                            ->label('Jenjang')
+                            ->options([
+                                'D3' => 'D3',
+                                'D4' => 'D4 / Sarjana Terapan',
+                                'S1' => 'S1',
+                                'Profesi' => 'Profesi',
+                                'S2' => 'S2',
+                                'S3' => 'S3',
+                                'Lainnya' => 'Lainnya',
+                            ]),
 
-                    TextInput::make('credits')
-                        ->label('SKS')
-                        ->numeric()
-                        ->minValue(0)
-                        ->maxValue(20),
+                        TextInput::make('credits')
+                            ->label('SKS')
+                            ->numeric()
+                            ->minValue(0)
+                            ->maxValue(20),
 
-                    Textarea::make('description')
-                        ->label('Deskripsi Singkat')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Deskripsi Singkat')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'name' => ['label' => 'Nama Mata Kuliah'],
-            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: false, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'name' => ['label' => 'Nama Mata Kuliah'],
+                'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 

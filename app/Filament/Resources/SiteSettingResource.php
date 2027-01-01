@@ -7,6 +7,7 @@ use App\Filament\Support\TranslatableFields;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -83,6 +84,33 @@ class SiteSettingResource extends Resource
                             ->required()
                             ->in(['full', 'brief'])
                             ->helperText('Mode awal saat halaman Curriculum Vitae dibuka tanpa parameter ?mode=.'),
+
+                        Select::make('download_cv_mode')
+                            ->label('Mode CV untuk Unduhan PDF (/cv)')
+                            ->options([
+                                'full' => 'CV Lengkap (Full CV)',
+                                'brief' => 'CV Ringkas (Brief CV)',
+                            ])
+                            ->default('full')
+                            ->required()
+                            ->in(['full', 'brief'])
+                            ->helperText('Menentukan isi CV yang dihasilkan ke file PDF saat Anda menekan tombol "Sinkronkan CV PDF".'),
+
+                        Placeholder::make('generated_cv_status')
+                            ->label('Status Sinkronisasi File CV PDF (/cv)')
+                            ->content(function (?SiteSetting $record): string {
+                                if (! $record || ! $record->generated_cv_updated_at) {
+                                    return 'Belum pernah disinkronkan. Klik tombol "Sinkronkan CV PDF" di kanan atas untuk membuat file PDF.';
+                                }
+
+                                $modeLabel = $record->download_cv_mode === 'brief' ? 'CV Ringkas' : 'CV Lengkap';
+
+                                return sprintf(
+                                    'Terakhir disinkronkan: %s (%s)',
+                                    $record->generated_cv_updated_at->translatedFormat('j M Y H:i'),
+                                    $modeLabel
+                                );
+                            }),
                     ]),
 
                 Section::make('Informasi Kontak Publik')

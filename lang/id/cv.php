@@ -17,6 +17,7 @@ return [
     'document_aria_label' => 'Dokumen Curriculum Vitae',
     'print_button' => 'Cetak / Simpan PDF',
     'download_pdf_button' => 'Unduh Berkas PDF',
+    'last_updated' => 'Terakhir diperbarui :date',
     'empty_profile_title' => 'Profil Akademik Belum Dipublikasikan',
     'empty_profile_description' => 'Data Curriculum Vitae akan tampil otomatis setelah profil utama diterbitkan melalui panel admin.',
     'photo_alt' => 'Foto :name',

@@ -50,87 +50,87 @@ class EditorialExperienceResource extends Resource
         return $schema->components([
             TranslatableFields::wrapInLanguageTabs([
                 Section::make('Informasi Editor / Reviewer Jurnal')
-                ->description('Jangan menyimpan naskah manuskrip atau isi peer-review yang bersifat rahasia.')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->required(),
+                    ->description('Jangan menyimpan naskah manuskrip atau isi peer-review yang bersifat rahasia.')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->required(),
 
-                    Select::make('role')
-                        ->label('Peran Editorial')
-                        ->options(EditorialRole::class)
-                        ->default(EditorialRole::Reviewer)
-                        ->required(),
+                        Select::make('role')
+                            ->label('Peran Editorial')
+                            ->options(EditorialRole::class)
+                            ->default(EditorialRole::Reviewer)
+                            ->required(),
 
-                    TextInput::make('journal_name')
-                        ->label('Nama Jurnal')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('journal_name')
+                            ->label('Nama Jurnal')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('publisher')
-                        ->label('Penerbit')
-                        ->maxLength(255),
+                        TextInput::make('publisher')
+                            ->label('Penerbit')
+                            ->maxLength(255),
 
-                    TextInput::make('issn')
-                        ->label('ISSN / e-ISSN')
-                        ->maxLength(100),
+                        TextInput::make('issn')
+                            ->label('ISSN / e-ISSN')
+                            ->maxLength(100),
 
-                    TextInput::make('journal_url')
-                        ->label('URL Resmi Jurnal')
-                        ->url()
-                        ->maxLength(255),
+                        TextInput::make('journal_url')
+                            ->label('URL Resmi Jurnal')
+                            ->url()
+                            ->maxLength(255),
 
-                    TextInput::make('start_year')
-                        ->label('Tahun Mulai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 1),
+                        TextInput::make('start_year')
+                            ->label('Tahun Mulai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 1),
 
-                    TextInput::make('end_year')
-                        ->label('Tahun Selesai')
-                        ->numeric()
-                        ->minValue(1950)
-                        ->maxValue((int) now()->year + 5)
-                        ->gte('start_year')
-                        ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
+                        TextInput::make('end_year')
+                            ->label('Tahun Selesai')
+                            ->numeric()
+                            ->minValue(1950)
+                            ->maxValue((int) now()->year + 5)
+                            ->gte('start_year')
+                            ->disabled(fn (Get $get): bool => (bool) $get('is_current')),
 
-                    Toggle::make('is_current')
-                        ->label('Masih Aktif')
-                        ->live(),
+                        Toggle::make('is_current')
+                            ->label('Masih Aktif')
+                            ->live(),
 
-                    TextInput::make('period_label')
-                        ->label('Keterangan Periode (Opsional)')
-                        ->maxLength(100),
+                        TextInput::make('period_label')
+                            ->label('Keterangan Periode (Opsional)')
+                            ->maxLength(100),
 
-                    Textarea::make('description')
-                        ->label('Catatan Publik (Opsional)')
-                        ->rows(3)
-                        ->columnSpanFull(),
+                        Textarea::make('description')
+                            ->label('Catatan Publik (Opsional)')
+                            ->rows(3)
+                            ->columnSpanFull(),
 
-                    TextInput::make('evidence_url')
-                        ->label('Tautan Bukti Publik (Opsional)')
-                        ->url()
-                        ->maxLength(255),
+                        TextInput::make('evidence_url')
+                            ->label('Tautan Bukti Publik (Opsional)')
+                            ->url()
+                            ->maxLength(255),
 
-                    FileUpload::make('private_evidence_path')
-                        ->label('Bukti Penugasan Privat (PDF)')
-                        ->disk('local')
-                        ->directory('private/editorial-evidences')
-                        ->acceptedFileTypes(['application/pdf'])
-                        ->maxSize(10240)
-                        ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
-                ]),
+                        FileUpload::make('private_evidence_path')
+                            ->label('Bukti Penugasan Privat (PDF)')
+                            ->disk('local')
+                            ->directory('private/editorial-evidences')
+                            ->acceptedFileTypes(['application/pdf'])
+                            ->maxSize(10240)
+                            ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
+                    ]),
 
-            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
-            PublicationStatusSchema::formSection(),
-        ], [
-            'period_label' => ['label' => 'Keterangan Periode'],
-            'description' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
-        ]),
+                FeaturedSchema::formSection(withHome: false, withBriefCv: true),
+                PublicationStatusSchema::formSection(),
+            ], [
+                'period_label' => ['label' => 'Keterangan Periode'],
+                'description' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 
