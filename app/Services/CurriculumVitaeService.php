@@ -46,6 +46,7 @@ class CurriculumVitaeService
 
     public function __construct(
         private readonly PublicSiteContext $siteContext,
+        private readonly AcademicStatsService $statsService,
     ) {}
 
     public function resolveMode(?string $requestedMode = null): string
@@ -84,6 +85,8 @@ class CurriculumVitaeService
                 'isBriefCv' => $isBrief,
                 'profile' => null,
                 'settings' => $settings,
+                'academicStats' => [],
+                'hasAcademicStats' => false,
                 'expertises' => collect(),
                 'educations' => collect(),
                 'academicPositions' => collect(),
@@ -131,11 +134,16 @@ class CurriculumVitaeService
                 ->get()
             : collect();
 
+        $academicStats = $this->statsService->forHome($profile);
+        $hasAcademicStats = collect($academicStats)->contains(fn (array $item): bool => $item['count'] > 0);
+
         return [
             'cvMode' => $resolvedMode,
             'isBriefCv' => $isBrief,
             'profile' => $profile,
             'settings' => $settings,
+            'academicStats' => $academicStats,
+            'hasAcademicStats' => $hasAcademicStats,
             'expertises' => Expertise::published()
                 ->withTranslationsForLocale()
                 ->where('profile_id', $profileId)

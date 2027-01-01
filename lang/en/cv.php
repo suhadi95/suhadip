@@ -22,6 +22,7 @@ return [
     'photo_alt' => 'Photo of :name',
     'profile_label' => 'Profile',
     'sections' => [
+        'academic_stats' => 'Academic Activity Summary',
         'summary_expertise' => 'Summary & Areas of Expertise',
         'education' => 'Education',
         'academic_positions' => 'Academic Positions',

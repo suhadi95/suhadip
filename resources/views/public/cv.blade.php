@@ -76,9 +76,6 @@
                 {{-- A. Identitas --}}
                 <div class="cv-header cv-divider flex flex-col gap-5 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
                     <div class="min-w-0 flex-1">
-                        @if ($isBrief)
-                            <p class="cv-muted mb-1 text-xs font-semibold tracking-wider uppercase">{{ __('cv.brief_badge') }}</p>
-                        @endif
                         <h2 class="font-display text-2xl font-bold tracking-tight sm:text-[28px]">
                             {{ $profile->display_name }}
                         </h2>
@@ -164,6 +161,29 @@
                 </div>
 
                 <div class="mt-6 space-y-6 text-sm leading-relaxed">
+                    {{-- A2. Ringkasan Aktivitas Akademik --}}
+                    @if ($hasAcademicStats ?? false)
+                        <section aria-labelledby="cv-academic-stats-heading" class="cv-section cv-entry rounded border border-[#ded8cc] bg-[#faf8f3]/75 px-4 py-3.5 print:bg-[#faf8f3]">
+                            <h2 id="cv-academic-stats-heading" class="text-[11px] font-semibold tracking-[0.12em] text-[#55606e] uppercase">
+                                {{ __('cv.sections.academic_stats') }}
+                            </h2>
+                            <ul class="mt-2.5 grid grid-cols-2 gap-x-5 gap-y-2.5 sm:grid-cols-4 print:grid-cols-4">
+                                @foreach ($academicStats as $stat)
+                                    <li class="border-t border-[#ded8cc] pt-1.5">
+                                        <a href="{{ route($stat['route'], $stat['params']) }}" class="group block">
+                                            <span class="block font-display text-xl font-medium tabular-nums leading-tight {{ $stat['count'] > 0 ? 'text-[#1f242b] group-hover:text-[#2e4ca3]' : 'text-[#55606e]/70' }}">
+                                                {{ $stat['count'] }}
+                                            </span>
+                                            <span class="mt-0.5 block text-[11px] leading-snug text-[#55606e] group-hover:text-[#1f242b]">
+                                                {{ __('pages.home.stats.'.$stat['key']) }}
+                                            </span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </section>
+                    @endif
+
                     {{-- B. Ringkasan Profil & Bidang Keahlian --}}
                     @if (filled($profile->t('short_bio')) || $expertises->isNotEmpty())
                         <section class="cv-section">

@@ -109,9 +109,9 @@
 
     {{-- 1b. Statistik Aktivitas Akademik --}}
     @if ($hasAcademicStats)
-        <section aria-labelledby="home-stats-heading" class="border-b border-line bg-canvas">
+        <section aria-labelledby="home-stats-heading" class="border-b border-line bg-surface-soft/45">
             <div class="mx-auto max-w-[1200px] px-5 py-10 sm:px-7 lg:px-10 lg:py-12">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
                     <h2 id="home-stats-heading" class="font-display text-2xl font-medium text-ink sm:text-[28px]">
                         {{ __('pages.home.stats_heading') }}
                     </h2>
@@ -120,17 +120,25 @@
                     </p>
                 </div>
 
-                <ul class="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-4">
+                <ul class="mt-7 grid grid-cols-2 gap-x-8 gap-y-6 md:grid-cols-4">
                     @foreach ($academicStats as $stat)
-                        <li class="border-r border-b border-line">
+                        @php
+                            $isNonZero = $stat['count'] > 0;
+                        @endphp
+                        <li>
                             <a
                                 href="{{ route($stat['route'], $stat['params']) }}"
-                                class="group flex min-h-[88px] flex-col justify-between p-4 transition-colors duration-150 hover:bg-surface-soft/80 sm:p-5"
+                                class="group block border-t-2 pt-3.5 transition-colors duration-150 {{ $isNonZero ? 'border-brand-700/45 hover:border-brand-700' : 'border-line hover:border-brand-700/50' }}"
                             >
-                                <span class="font-display text-3xl font-medium tabular-nums tracking-tight text-ink group-hover:text-brand-800 sm:text-[34px]">
-                                    {{ $stat['count'] }}
-                                </span>
-                                <span class="mt-2 text-sm font-medium text-muted group-hover:text-ink">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <span class="font-display text-3xl font-medium tabular-nums tracking-tight transition-colors duration-150 sm:text-[38px] {{ $isNonZero ? 'text-ink group-hover:text-brand-800' : 'text-muted/65 group-hover:text-ink' }}">
+                                        {{ $stat['count'] }}
+                                    </span>
+                                    <span aria-hidden="true" class="text-xs text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:text-brand-800">
+                                        &rarr;
+                                    </span>
+                                </div>
+                                <span class="mt-1.5 block text-sm font-medium leading-snug transition-colors duration-150 {{ $isNonZero ? 'text-ink/85 group-hover:text-brand-800' : 'text-muted group-hover:text-ink' }}">
                                     {{ __('pages.home.stats.'.$stat['key']) }}
                                 </span>
                             </a>

@@ -22,6 +22,7 @@ return [
     'photo_alt' => 'Foto :name',
     'profile_label' => 'Profil',
     'sections' => [
+        'academic_stats' => 'Ringkasan Aktivitas Akademik',
         'summary_expertise' => 'Ringkasan & Bidang Keahlian',
         'education' => 'Riwayat Pendidikan',
         'academic_positions' => 'Jabatan Akademik',

@@ -2,13 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AccessMode;
 use App\Enums\CertificationRecordType;
 use App\Enums\ContentStatus;
+use App\Enums\DeploymentEnvironment;
+use App\Enums\DigitalProjectType;
 use App\Enums\EditorialRole;
 use App\Enums\GrantStatus;
 use App\Enums\GrantType;
 use App\Enums\IpLegalStatus;
 use App\Enums\IpType;
+use App\Enums\PortfolioVisibility;
 use App\Enums\PublicationType;
 use App\Enums\TranslationStatus;
 use App\Filament\Resources\SiteSettingResource\Pages\EditSiteSetting;
@@ -18,6 +22,7 @@ use App\Models\Certification;
 use App\Models\CommunityService;
 use App\Models\ContentTranslation;
 use App\Models\Course;
+use App\Models\DigitalProject;
 use App\Models\EditorialExperience;
 use App\Models\Education;
 use App\Models\Experience;
@@ -82,13 +87,15 @@ class CvModesTest extends TestCase
         // Invalid mode falls back to full.
         $this->get('/id/curriculum-vitae?mode=invalid')
             ->assertOk()
-            ->assertDontSee('Curriculum Vitae Ringkas');
+            ->assertDontSee('Dokumen ini merupakan ringkasan terkurasi.')
+            ->assertSee('Publikasi Nomor 10');
 
-        // Explicit mode=brief shows brief version (8 items).
+        // Explicit mode=brief shows brief version (8 items) without brief badge label.
         $this->get('/id/curriculum-vitae?mode=brief')
             ->assertOk()
-            ->assertSee('Curriculum Vitae Ringkas')
-            ->assertSee('Dokumen ini merupakan ringkasan terkurasi.');
+            ->assertDontSee('Curriculum Vitae Ringkas')
+            ->assertSee('Dokumen ini merupakan ringkasan terkurasi.')
+            ->assertDontSee('Publikasi Nomor 10');
 
         // Update default_cv_mode to brief via Filament SiteSettingResource + validate invalid value.
         $admin = User::factory()->admin()->create();
@@ -109,11 +116,13 @@ class CvModesTest extends TestCase
         // Now visiting without ?mode defaults to brief, while ?mode=full still shows full.
         $this->get('/id/curriculum-vitae')
             ->assertOk()
-            ->assertSee('Curriculum Vitae Ringkas');
+            ->assertDontSee('Curriculum Vitae Ringkas')
+            ->assertSee('Dokumen ini merupakan ringkasan terkurasi.');
 
         $this->get('/id/curriculum-vitae?mode=full')
             ->assertOk()
-            ->assertDontSee('Curriculum Vitae Ringkas');
+            ->assertDontSee('Dokumen ini merupakan ringkasan terkurasi.')
+            ->assertSee('Publikasi Nomor 10');
     }
 
     public function test_brief_cv_enforces_all_section_limits_featured_priority_fallback_and_profile_isolation(): void
@@ -493,7 +502,7 @@ class CvModesTest extends TestCase
             ->assertOk()
             ->assertSee('CV Ringkas')
             ->assertSee('CV Lengkap')
-            ->assertSee('Curriculum Vitae Ringkas')
+            ->assertDontSee('Curriculum Vitae Ringkas')
             ->assertSee('window.print()', false)
             ->assertSee('cv-sheet', false)
             ->assertSee('no-print', false)
@@ -507,7 +516,7 @@ class CvModesTest extends TestCase
             ->assertOk()
             ->assertSee('Brief CV')
             ->assertSee('Full CV')
-            ->assertSee('Brief Curriculum Vitae')
+            ->assertDontSee('Brief Curriculum Vitae')
             ->assertSee('Translated Companion Title')
             ->assertSee('/id/curriculum-vitae?mode=brief', false)
             ->assertSee('/en/curriculum-vitae?mode=full', false);
@@ -526,5 +535,139 @@ class CvModesTest extends TestCase
         $this->get('/cv')
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_both_brief_and_full_cv_display_academic_statistics_matching_home_logic(): void
+    {
+        $profile = $this->createPrimaryProfile();
+        $otherProfile = Profile::create([
+            'full_name' => 'Other Academic',
+            'slug' => 'other-academic-stats',
+            'is_primary' => false,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subDay(),
+        ]);
+
+        // 2 published primary publications + 1 draft + 1 other-profile
+        for ($i = 1; $i <= 2; $i++) {
+            Publication::create([
+                'profile_id' => $profile->id,
+                'title' => "Stat Pub {$i}",
+                'slug' => "stat-pub-{$i}",
+                'publication_type' => PublicationType::JournalArticle,
+                'publication_year' => 2026,
+                'status' => ContentStatus::Published,
+                'published_at' => now()->subHour(),
+            ]);
+        }
+
+        Publication::create([
+            'profile_id' => $profile->id,
+            'title' => 'Draft Stat Pub',
+            'slug' => 'draft-stat-pub',
+            'publication_type' => PublicationType::JournalArticle,
+            'publication_year' => 2026,
+            'status' => ContentStatus::Draft,
+        ]);
+
+        Publication::create([
+            'profile_id' => $otherProfile->id,
+            'title' => 'Other Profile Stat Pub',
+            'slug' => 'other-profile-stat-pub',
+            'publication_type' => PublicationType::JournalArticle,
+            'publication_year' => 2026,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subHour(),
+        ]);
+
+        // 1 awarded grant + 1 proposal grant (excluded)
+        FundingGrant::create([
+            'profile_id' => $profile->id,
+            'title' => 'Awarded Stat Grant',
+            'slug' => 'awarded-stat-grant',
+            'grant_type' => GrantType::Research,
+            'grant_status' => GrantStatus::Awarded,
+            'funding_agency' => 'Kemdikbud',
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subHour(),
+        ]);
+
+        FundingGrant::create([
+            'profile_id' => $profile->id,
+            'title' => 'Proposal Stat Grant',
+            'slug' => 'proposal-stat-grant',
+            'grant_type' => GrantType::Research,
+            'grant_status' => GrantStatus::ProposalSubmitted,
+            'funding_agency' => 'Kemdikbud',
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subHour(),
+        ]);
+
+        // 1 public digital project + 1 private digital project (excluded)
+        DigitalProject::create([
+            'profile_id' => $profile->id,
+            'title' => 'Public Stat App',
+            'slug' => 'public-stat-app',
+            'project_type' => DigitalProjectType::WebApp,
+            'summary' => 'Public summary.',
+            'portfolio_visibility' => PortfolioVisibility::Public,
+            'deployment_environment' => DeploymentEnvironment::ProductionOnline,
+            'access_mode' => AccessMode::Public,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subHour(),
+        ]);
+
+        DigitalProject::create([
+            'profile_id' => $profile->id,
+            'title' => 'Private Stat App',
+            'slug' => 'private-stat-app',
+            'project_type' => DigitalProjectType::WebApp,
+            'summary' => 'Private summary.',
+            'portfolio_visibility' => PortfolioVisibility::Private,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subHour(),
+        ]);
+
+        $briefData = app(CurriculumVitaeService::class)->build(CurriculumVitaeService::MODE_BRIEF);
+        $this->assertTrue($briefData['hasAcademicStats']);
+        $counts = collect($briefData['academicStats'])->pluck('count', 'key');
+        $this->assertSame(2, $counts['publications']);
+        $this->assertSame(1, $counts['awarded_grants']);
+        $this->assertSame(1, $counts['digital_works']);
+        $this->assertSame(0, $counts['researches']);
+
+        $fullData = app(CurriculumVitaeService::class)->build(CurriculumVitaeService::MODE_FULL);
+        $this->assertTrue($fullData['hasAcademicStats']);
+        $fullCounts = collect($fullData['academicStats'])->pluck('count', 'key');
+        $this->assertSame(2, $fullCounts['publications']);
+        $this->assertSame(1, $fullCounts['awarded_grants']);
+        $this->assertSame(1, $fullCounts['digital_works']);
+        $this->assertSame(0, $fullCounts['researches']);
+
+        // Brief CV renders statistics in Indonesian and English
+        $this->get('/id/curriculum-vitae?mode=brief')
+            ->assertOk()
+            ->assertSee(__('cv.sections.academic_stats', [], 'id'))
+            ->assertSee(__('pages.home.stats.publications', [], 'id'))
+            ->assertSee(__('pages.home.stats.digital_works', [], 'id'));
+
+        $this->get('/en/curriculum-vitae?mode=brief')
+            ->assertOk()
+            ->assertSee(__('cv.sections.academic_stats', [], 'en'))
+            ->assertSee(__('pages.home.stats.publications', [], 'en'))
+            ->assertSee(__('pages.home.stats.digital_works', [], 'en'));
+
+        // Full CV also renders the exact same academic statistics summary block in ID and EN
+        $this->get('/id/curriculum-vitae?mode=full')
+            ->assertOk()
+            ->assertSee(__('cv.sections.academic_stats', [], 'id'))
+            ->assertSee(__('pages.home.stats.publications', [], 'id'))
+            ->assertSee(__('pages.home.stats.digital_works', [], 'id'));
+
+        $this->get('/en/curriculum-vitae?mode=full')
+            ->assertOk()
+            ->assertSee(__('cv.sections.academic_stats', [], 'en'))
+            ->assertSee(__('pages.home.stats.publications', [], 'en'))
+            ->assertSee(__('pages.home.stats.digital_works', [], 'en'));
     }
 }
