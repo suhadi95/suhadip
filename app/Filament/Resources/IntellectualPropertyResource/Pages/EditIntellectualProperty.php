@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\IntellectualPropertyResource\Pages;
 
+use App\Filament\Pages\Concerns\InteractsWithTranslations;
 use App\Filament\Resources\IntellectualPropertyResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -10,6 +11,8 @@ use Filament\Support\Icons\Heroicon;
 
 class EditIntellectualProperty extends EditRecord
 {
+    use InteractsWithTranslations;
+
     protected static string $resource = IntellectualPropertyResource::class;
 
     protected function getHeaderActions(): array

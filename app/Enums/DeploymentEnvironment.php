@@ -2,18 +2,21 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum DeploymentEnvironment: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case ProductionOnline = 'production_online';
     case StagingOnline = 'staging_online';
     case LocalOnly = 'local_only';
     case NotDeployed = 'not_deployed';
     case Offline = 'offline';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::ProductionOnline => 'Online Production',

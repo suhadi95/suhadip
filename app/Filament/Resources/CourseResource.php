@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CourseResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Course;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -44,7 +45,8 @@ class CourseResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informasi Mata Kuliah')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Informasi Mata Kuliah')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -100,6 +102,10 @@ class CourseResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'name' => ['label' => 'Nama Mata Kuliah'],
+            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -127,9 +133,11 @@ class CourseResource extends Resource
                     ->sortable(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Profile;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
+use App\Models\SocialMediaAccount;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -22,6 +23,8 @@ class PublicSiteContext
 
     private ?Collection $footerLinks = null;
 
+    private ?Collection $socialMediaAccounts = null;
+
     private function syncRequest(): void
     {
         $requestId = spl_object_id(request());
@@ -33,6 +36,7 @@ class PublicSiteContext
             $this->settings = null;
             $this->settingsResolved = false;
             $this->footerLinks = null;
+            $this->socialMediaAccounts = null;
         }
     }
 
@@ -42,6 +46,7 @@ class PublicSiteContext
 
         if (! $this->profileResolved) {
             $this->profile = Profile::published()
+                ->withTranslationsForLocale()
                 ->orderByDesc('is_primary')
                 ->orderByDesc('published_at')
                 ->first();
@@ -56,7 +61,9 @@ class PublicSiteContext
         $this->syncRequest();
 
         if (! $this->settingsResolved) {
-            $this->settings = SiteSetting::query()->first();
+            $this->settings = SiteSetting::query()
+                ->withTranslationsForLocale()
+                ->first();
             $this->settingsResolved = true;
         }
 
@@ -72,6 +79,7 @@ class PublicSiteContext
 
         if ($this->footerLinks === null) {
             $this->footerLinks = SocialLink::visible()
+                ->withTranslationsForLocale()
                 ->where('show_in_footer', true)
                 ->get();
         }
@@ -79,11 +87,39 @@ class PublicSiteContext
         return $this->footerLinks;
     }
 
+    /**
+     * @return Collection<int, SocialMediaAccount>
+     */
+    public function socialMediaAccounts(): Collection
+    {
+        $this->syncRequest();
+
+        if ($this->socialMediaAccounts === null) {
+            $profile = $this->primaryProfile();
+
+            $this->socialMediaAccounts = SocialMediaAccount::active()
+                ->when(
+                    $profile,
+                    fn ($query) => $query->where(
+                        fn ($subQuery) => $subQuery
+                            ->where('profile_id', $profile->id)
+                            ->orWhereNull('profile_id')
+                    ),
+                    fn ($query) => $query->whereNull('profile_id')
+                )
+                ->get()
+                ->filter(fn (SocialMediaAccount $account): bool => $account->safeUrl() !== null)
+                ->values();
+        }
+
+        return $this->socialMediaAccounts;
+    }
+
     public function siteName(): string
     {
-        return $this->settings()?->site_name
+        return $this->settings()?->t('site_name')
             ?: $this->primaryProfile()?->display_name
-            ?: 'Portofolio Akademik';
+            ?: __('pages.home.fallback_name');
     }
 
     public function hasPublicCv(): bool

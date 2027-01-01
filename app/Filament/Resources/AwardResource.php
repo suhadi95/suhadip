@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AwardResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Award;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -46,7 +47,8 @@ class AwardResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Penghargaan')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Penghargaan')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -120,6 +122,12 @@ class AwardResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Nama Penghargaan'],
+            'awarding_body' => ['label' => 'Lembaga Pemberi'],
+            'award_level' => ['label' => 'Tingkat Penghargaan'],
+            'description' => ['label' => 'Keterangan', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -146,9 +154,11 @@ class AwardResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

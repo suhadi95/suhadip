@@ -18,7 +18,11 @@ class ArticleController extends Controller
         $keyword = trim($request->string('q')->toString());
 
         $articles = Article::published()
-            ->with(['category', 'tags'])
+            ->withTranslationsForLocale()
+            ->with([
+                'category' => fn ($q) => $q->withTranslationsForLocale(),
+                'tags' => fn ($q) => $q->withTranslationsForLocale(),
+            ])
             ->when($categorySlug !== '', fn ($q) => $q->whereHas('category', fn ($cat) => $cat->where('slug', $categorySlug)))
             ->when($tagSlug !== '', fn ($q) => $q->whereHas('tags', fn ($tag) => $tag->where('slug', $tagSlug)))
             ->when($keyword !== '', function ($q) use ($keyword): void {
@@ -33,8 +37,8 @@ class ArticleController extends Controller
             ->paginate(9)
             ->withQueryString();
 
-        $categories = Category::query()->orderBy('sort_order')->orderBy('name')->get();
-        $tags = Tag::query()->orderBy('name')->get();
+        $categories = Category::query()->withTranslationsForLocale()->orderBy('sort_order')->orderBy('name')->get();
+        $tags = Tag::query()->withTranslationsForLocale()->orderBy('name')->get();
 
         return view('public.articles.index', compact(
             'articles',
@@ -49,8 +53,13 @@ class ArticleController extends Controller
     public function show(string $slug): View
     {
         $article = Article::published()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
-            ->with(['category', 'tags', 'profile'])
+            ->with([
+                'category' => fn ($q) => $q->withTranslationsForLocale(),
+                'tags' => fn ($q) => $q->withTranslationsForLocale(),
+                'profile' => fn ($q) => $q->withTranslationsForLocale(),
+            ])
             ->firstOrFail();
 
         return view('public.articles.show', compact('article'));

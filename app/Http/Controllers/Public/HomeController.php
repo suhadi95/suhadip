@@ -26,6 +26,7 @@ class HomeController extends Controller
         $profile = $context->primaryProfile();
 
         $expertises = Expertise::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->limit(8)
@@ -39,6 +40,7 @@ class HomeController extends Controller
         ];
 
         $featuredPublications = Publication::published()
+            ->withTranslationsForLocale()
             ->with('authors')
             ->orderByDesc('featured')
             ->orderByDesc('publication_year')
@@ -46,54 +48,63 @@ class HomeController extends Controller
             ->get();
 
         $featuredResearches = Research::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('start_year')
             ->limit(3)
             ->get();
 
         $featuredServices = CommunityService::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('start_year')
             ->limit(2)
             ->get();
 
         $featuredGrants = FundingGrant::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('award_year')
             ->limit(3)
             ->get();
 
         $editorialExperiences = EditorialExperience::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('is_current')
             ->orderByDesc('start_year')
             ->limit(3)
             ->get();
 
         $intellectualProperties = IntellectualProperty::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('grant_date')
             ->limit(3)
             ->get();
 
         $certifications = Certification::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('issue_date')
             ->limit(3)
             ->get();
 
         $awards = Award::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('award_year')
             ->limit(2)
             ->get();
 
         $digitalProjects = DigitalProject::publiclyListed()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('release_year')
             ->limit(3)
             ->get();
 
         $articles = Article::published()
-            ->with('category')
+            ->withTranslationsForLocale()
+            ->with(['category' => fn ($q) => $q->withTranslationsForLocale()])
             ->orderByDesc('featured')
             ->orderByDesc('published_at')
             ->limit(3)

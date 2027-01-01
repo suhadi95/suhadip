@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DigitalProjectMedia extends Model
 {
     use HasFactory;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'title',
+            'caption',
+            'alt_text',
+        ];
+    }
 
     protected $table = 'digital_project_media';
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ProfileResource\Pages;
 
+use App\Filament\Pages\Concerns\InteractsWithTranslations;
 use App\Filament\Resources\ProfileResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -10,6 +11,8 @@ use Filament\Support\Icons\Heroicon;
 
 class EditProfile extends EditRecord
 {
+    use InteractsWithTranslations;
+
     protected static string $resource = ProfileResource::class;
 
     protected function getHeaderActions(): array

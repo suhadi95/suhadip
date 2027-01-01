@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TagResource\Pages;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Tag;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -39,23 +40,27 @@ class TagResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Tag')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('name')
-                        ->label('Nama Tag')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Tag $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Tag')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama Tag')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Tag $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
-                ]),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
+                    ]),
+            ], [
+                'name' => ['label' => 'Nama Tag'],
+            ]),
         ]);
     }
 
@@ -76,6 +81,11 @@ class TagResource extends Resource
                     ->label('Artikel')
                     ->counts('articles')
                     ->sortable(),
+
+                TranslatableFields::tableColumn(),
+            ])
+            ->filters([
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

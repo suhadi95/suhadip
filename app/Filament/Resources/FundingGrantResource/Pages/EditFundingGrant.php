@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\FundingGrantResource\Pages;
 
+use App\Filament\Pages\Concerns\InteractsWithTranslations;
 use App\Filament\Resources\FundingGrantResource;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -10,6 +11,8 @@ use Filament\Support\Icons\Heroicon;
 
 class EditFundingGrant extends EditRecord
 {
+    use InteractsWithTranslations;
+
     protected static string $resource = FundingGrantResource::class;
 
     protected function getHeaderActions(): array

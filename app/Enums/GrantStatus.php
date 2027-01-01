@@ -2,18 +2,21 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum GrantStatus: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case ProposalSubmitted = 'proposal_submitted';
     case UnderReview = 'under_review';
     case Awarded = 'awarded';
     case Rejected = 'rejected';
     case Completed = 'completed';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::ProposalSubmitted => 'Proposal Diajukan',

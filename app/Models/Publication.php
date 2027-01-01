@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PublicationType;
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\RecordsSlugRedirects;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +16,29 @@ class Publication extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
     use RecordsSlugRedirects;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'translated_title',
+            'abstract',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function sourceOutdateMap(): array
+    {
+        return [
+            'title' => 'translated_title',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

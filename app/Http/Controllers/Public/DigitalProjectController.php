@@ -18,6 +18,7 @@ class DigitalProjectController extends Controller
         $keyword = trim($request->string('q')->toString());
 
         $projects = DigitalProject::publiclyListed()
+            ->withTranslationsForLocale()
             ->when($projectType !== '', fn ($q) => $q->where('project_type', $projectType))
             ->when($deployment !== '', fn ($q) => $q->where('deployment_environment', $deployment))
             ->when($keyword !== '', function ($q) use ($keyword): void {
@@ -47,8 +48,9 @@ class DigitalProjectController extends Controller
     public function show(string $slug): View
     {
         $project = DigitalProject::accessibleBySlug()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
-            ->with(['members', 'mediaItems'])
+            ->with(['members', 'mediaItems' => fn ($q) => $q->withTranslationsForLocale()])
             ->firstOrFail();
 
         return view('public.digital-works.show', compact('project'));

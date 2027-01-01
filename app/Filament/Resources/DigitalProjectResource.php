@@ -11,6 +11,7 @@ use App\Filament\Resources\DigitalProjectResource\Pages;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MediaRelationManager;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MembersRelationManager;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\DigitalProject;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -56,7 +57,8 @@ class DigitalProjectResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Identitas Karya Digital')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Identitas Karya Digital')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -208,6 +210,13 @@ class DigitalProjectResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Nama Karya'],
+            'summary' => ['label' => 'Ringkasan Singkat', 'type' => 'textarea', 'rows' => 3],
+            'description' => ['label' => 'Deskripsi Lengkap', 'type' => 'rich_editor'],
+            'role' => ['label' => 'Peran'],
+            'team_description' => ['label' => 'Keterangan Umum Kolaborasi', 'type' => 'textarea', 'rows' => 2],
+        ]),
         ]);
     }
 
@@ -242,6 +251,7 @@ class DigitalProjectResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('project_type')
@@ -257,6 +267,7 @@ class DigitalProjectResource extends Resource
                     ->label('Akses')
                     ->options(AccessMode::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SocialLink extends Model
 {
     use HasFactory;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'label',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

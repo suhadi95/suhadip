@@ -1,69 +1,181 @@
 @php
-    $navItems = [
-        ['label' => 'Beranda', 'route' => 'home', 'active' => request()->routeIs('home')],
-        ['label' => 'Profil', 'route' => 'profile.index', 'active' => request()->routeIs('profile.*')],
-        ['label' => 'Tridarma', 'route' => 'tridarma.index', 'active' => request()->routeIs('tridarma.*')],
-        ['label' => 'Publikasi', 'route' => 'publications.index', 'active' => request()->routeIs('publications.*')],
-        ['label' => 'Portofolio Profesional', 'route' => 'professional.index', 'active' => request()->routeIs('professional.*')],
-        ['label' => 'Karya Digital', 'route' => 'digital-works.index', 'active' => request()->routeIs('digital-works.*')],
-        ['label' => 'Artikel', 'route' => 'articles.index', 'active' => request()->routeIs('articles.*')],
-        ['label' => 'Kontak', 'route' => 'contact.index', 'active' => request()->routeIs('contact.*')],
+    $primaryNavItems = [
+        ['label' => __('nav.home'), 'route' => 'home', 'active' => request()->routeIs('home')],
+        ['label' => __('nav.profile'), 'route' => 'profile.index', 'active' => request()->routeIs('profile.*')],
+        ['label' => __('nav.tridarma'), 'route' => 'tridarma.index', 'active' => request()->routeIs('tridarma.*')],
+        ['label' => __('nav.publications'), 'route' => 'publications.index', 'active' => request()->routeIs('publications.*')],
     ];
 
-    $brandLabel = $siteContext->primaryProfile()?->display_name ?: $siteContext->siteName();
+    $moreNavItems = [
+        ['label' => __('nav.professional'), 'route' => 'professional.index', 'active' => request()->routeIs('professional.*')],
+        ['label' => __('nav.digital_works'), 'route' => 'digital-works.index', 'active' => request()->routeIs('digital-works.*')],
+        ['label' => __('nav.articles'), 'route' => 'articles.index', 'active' => request()->routeIs('articles.*')],
+    ];
+
+    $cvNavItem = ['label' => __('nav.cv'), 'route' => 'cv.show', 'active' => request()->routeIs('cv.show')];
+    $contactNavItem = ['label' => __('nav.contact'), 'route' => 'contact.index', 'active' => request()->routeIs('contact.*')];
+
+    $isMoreActive = collect($moreNavItems)->contains(fn (array $item): bool => $item['active']);
+
+    $mobileNavItems = array_merge($primaryNavItems, $moreNavItems, [$cvNavItem, $contactNavItem]);
+
+    $brandLabel = $siteContext->primaryProfile()?->full_name ?: $siteContext->siteName();
+
+    $currentLocale = app()->getLocale();
+    $localesConfig = config('localization.locales', []);
+    $currentRoute = request()->route();
+    $currentRouteName = $currentRoute?->getName();
+    $currentRouteParams = $currentRoute?->parameters() ?? [];
+    $currentQuery = request()->query();
+
+    $localeUrls = [];
+    foreach (config('localization.supported_locales', ['id', 'en']) as $localeKey) {
+        if (filled($currentRouteName) && ! str_starts_with($currentRouteName, 'legacy.') && $currentRouteName !== 'cv.download') {
+            $baseUrl = route($currentRouteName, array_merge($currentRouteParams, ['locale' => $localeKey]));
+            $localeUrls[$localeKey] = $currentQuery !== []
+                ? $baseUrl.'?'.http_build_query($currentQuery)
+                : $baseUrl;
+        } else {
+            $localeUrls[$localeKey] = route('home', ['locale' => $localeKey]);
+        }
+    }
+
+    $activeLocaleMeta = $localesConfig[$currentLocale] ?? ['code' => strtoupper($currentLocale), 'flag' => '🌐', 'name' => strtoupper($currentLocale)];
 @endphp
 
-<header class="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-xs">
-    <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4.5 sm:px-6 lg:px-10 h-16 lg:h-[72px]">
+<div class="no-print border-b border-line/70 bg-[var(--palette-header-bg)] print:hidden lg:hidden">
+    <div class="mx-auto flex max-w-[1200px] items-center justify-end gap-2 px-4 py-2 sm:px-7">
+        <x-public.header-controls
+            menu-id="mobile-language-switcher-menu"
+            :locale-urls="$localeUrls"
+            :locales-config="$localesConfig"
+            :current-locale="$currentLocale"
+            :active-locale-meta="$activeLocaleMeta"
+        />
+    </div>
+</div>
+
+<header class="sticky top-0 z-40 border-b border-line bg-[var(--palette-header-bg)] backdrop-blur-xs">
+    <div class="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-7 lg:h-[72px] lg:gap-4 lg:px-10">
         <a
             href="{{ route('home') }}"
-            class="min-w-0 truncate font-display text-base sm:text-lg font-bold tracking-tight text-brand-950 hover:text-brand-800"
+            class="min-w-0 truncate font-display text-[1.875rem] leading-tight font-extrabold tracking-tight text-ink hover:text-brand-800 lg:shrink-0 lg:overflow-visible lg:whitespace-nowrap"
         >
             {{ $brandLabel }}
         </a>
 
-        <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1">
-            @foreach ($navItems as $item)
+        <nav aria-label="{{ __('nav.main_navigation') }}" class="hidden items-center gap-1 lg:flex">
+            @foreach ($primaryNavItems as $item)
                 <a
                     href="{{ route($item['route']) }}"
                     @if ($item['active']) aria-current="page" @endif
-                    class="inline-flex min-h-[44px] items-center border-b-2 px-3 text-sm transition-colors duration-150 {{ $item['active']
-                        ? 'border-brand-800 font-semibold text-brand-950'
-                        : 'border-transparent font-medium text-body hover:border-line hover:text-brand-950' }}"
+                    class="nav-link inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md border-b-2 px-3 text-sm transition-colors duration-150 {{ $item['active']
+                        ? 'border-brand-700 bg-brand-100 font-semibold text-brand-900'
+                        : 'border-transparent font-medium text-body' }}"
                 >
                     {{ $item['label'] }}
                 </a>
             @endforeach
+
+            <div class="nav-dropdown relative" data-nav-dropdown data-open="false">
+                <button
+                    type="button"
+                    data-nav-dropdown-trigger
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-controls="desktop-more-menu"
+                    class="nav-link inline-flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-md border-b-2 px-3 text-sm transition-colors duration-150 {{ $isMoreActive
+                        ? 'border-brand-700 bg-brand-100 font-semibold text-brand-900'
+                        : 'border-transparent font-medium text-body' }}"
+                >
+                    <span>{{ __('nav.more') }}</span>
+                    <svg aria-hidden="true" class="nav-dropdown-chevron h-4 w-4 transition-transform duration-150" data-nav-dropdown-chevron fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+
+                <div
+                    id="desktop-more-menu"
+                    data-nav-dropdown-menu
+                    class="nav-dropdown-menu absolute left-0 top-full z-50 min-w-[220px] pt-1.5"
+                >
+                    <div class="rounded-md border border-line bg-surface p-1.5 shadow-lg">
+                        @foreach ($moreNavItems as $item)
+                            <a
+                                href="{{ route($item['route']) }}"
+                                @if ($item['active']) aria-current="page" @endif
+                                class="nav-link flex min-h-[40px] items-center whitespace-nowrap rounded px-3 py-2 text-sm transition-colors {{ $item['active']
+                                    ? 'bg-brand-100 font-semibold text-brand-900'
+                                    : 'font-medium text-body' }}"
+                            >
+                                {{ $item['label'] }}
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            <a
+                href="{{ route($cvNavItem['route']) }}"
+                @if ($cvNavItem['active']) aria-current="page" @endif
+                class="nav-link inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md border-b-2 px-3 text-sm transition-colors duration-150 {{ $cvNavItem['active']
+                    ? 'border-brand-700 bg-brand-100 font-semibold text-brand-900'
+                    : 'border-transparent font-medium text-body' }}"
+            >
+                {{ $cvNavItem['label'] }}
+            </a>
+
+            <a
+                href="{{ route($contactNavItem['route']) }}"
+                @if ($contactNavItem['active']) aria-current="page" @endif
+                class="nav-link inline-flex min-h-[44px] items-center whitespace-nowrap rounded-md border-b-2 px-3 text-sm transition-colors duration-150 {{ $contactNavItem['active']
+                    ? 'border-brand-700 bg-brand-100 font-semibold text-brand-900'
+                    : 'border-transparent font-medium text-body' }}"
+            >
+                {{ $contactNavItem['label'] }}
+            </a>
         </nav>
 
-        <button
-            type="button"
-            data-mobile-nav-open
-            aria-expanded="false"
-            aria-controls="mobile-nav-drawer"
-            class="inline-flex lg:hidden min-h-[44px] min-w-[44px] items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-semibold text-brand-950 hover:bg-surface-soft"
-        >
-            <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-            <span>Menu</span>
-        </button>
+        <div class="flex shrink-0 items-center gap-2">
+            <div class="hidden items-center gap-2 lg:flex">
+                <x-public.header-controls
+                    menu-id="desktop-language-switcher-menu"
+                    :locale-urls="$localeUrls"
+                    :locales-config="$localesConfig"
+                    :current-locale="$currentLocale"
+                    :active-locale-meta="$activeLocaleMeta"
+                />
+            </div>
+
+            <button
+                type="button"
+                data-mobile-nav-open
+                aria-expanded="false"
+                aria-controls="mobile-nav-drawer"
+                class="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-md border border-line bg-surface px-3 text-sm font-semibold text-ink hover:bg-brand-100 lg:hidden"
+            >
+                <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                <span>{{ __('nav.menu') }}</span>
+            </button>
+        </div>
     </div>
 
     <dialog
         id="mobile-nav-drawer"
         data-mobile-nav-drawer
-        aria-label="Menu navigasi seluler"
-        class="m-0 ml-auto h-full max-h-full w-full max-w-sm bg-surface p-0 text-body shadow-xl backdrop:bg-brand-950/50"
+        aria-label="{{ __('nav.mobile_navigation') }}"
+        class="m-0 ml-auto h-full max-h-full w-full max-w-sm border-l border-line bg-canvas p-0 text-body shadow-xl backdrop:bg-black/50"
     >
         <div class="flex h-full flex-col">
             <div class="flex items-center justify-between border-b border-line px-5 py-4">
-                <span class="font-display text-base font-bold text-brand-950">{{ $brandLabel }}</span>
+                <span class="font-display text-base font-semibold text-ink">{{ $brandLabel }}</span>
                 <button
                     type="button"
                     data-mobile-nav-close
-                    aria-label="Tutup menu"
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line text-brand-950 hover:bg-surface-soft"
+                    aria-label="{{ __('nav.close_menu') }}"
+                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-line bg-surface text-ink hover:bg-surface-soft"
                 >
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -71,16 +183,16 @@
                 </button>
             </div>
 
-            <nav aria-label="Navigasi seluler" class="flex-1 overflow-y-auto px-4 py-4">
+            <nav aria-label="{{ __('nav.mobile_menu_drawer') }}" class="flex-1 overflow-y-auto px-4 py-4">
                 <ul class="space-y-1">
-                    @foreach ($navItems as $item)
+                    @foreach ($mobileNavItems as $item)
                         <li>
                             <a
                                 href="{{ route($item['route']) }}"
                                 @if ($item['active']) aria-current="page" @endif
-                                class="flex min-h-[44px] items-center rounded-lg px-3.5 py-2.5 text-base transition-colors {{ $item['active']
-                                    ? 'bg-brand-100 font-semibold text-brand-950'
-                                    : 'font-medium text-body hover:bg-surface-soft hover:text-brand-950' }}"
+                                class="flex min-h-[44px] items-center rounded-md px-3.5 py-2.5 text-base transition-colors {{ $item['active']
+                                    ? 'bg-brand-100 font-semibold text-brand-900'
+                                    : 'font-medium text-body hover:bg-brand-100/60 hover:text-ink' }}"
                             >
                                 {{ $item['label'] }}
                             </a>
@@ -92,9 +204,9 @@
                     <div class="mt-6 border-t border-line pt-4">
                         <a
                             href="{{ route('cv.download') }}"
-                            class="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+                            class="flex min-h-[44px] w-full items-center justify-center rounded-md bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
                         >
-                            Unduh CV (PDF)
+                            {{ __('pages.home.download_cv') }}
                         </a>
                     </div>
                 @endif

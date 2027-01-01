@@ -6,6 +6,7 @@ use App\Enums\GrantStatus;
 use App\Enums\GrantType;
 use App\Filament\Resources\FundingGrantResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\FundingGrant;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -49,7 +50,8 @@ class FundingGrantResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informasi Hibah & Pendanaan')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Informasi Hibah & Pendanaan')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -189,6 +191,13 @@ class FundingGrantResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Judul Hibah / Proposal'],
+            'funding_agency' => ['label' => 'Pemberi Dana / Lembaga'],
+            'scheme' => ['label' => 'Skema Hibah'],
+            'role' => ['label' => 'Peran'],
+            'outputs' => ['label' => 'Luaran Hibah (Publik)', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -225,6 +234,7 @@ class FundingGrantResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('grant_type')
@@ -234,6 +244,7 @@ class FundingGrantResource extends Resource
                     ->label('Status Hibah')
                     ->options(GrantStatus::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum IpLegalStatus: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case Filed = 'filed';
     case Published = 'published';
     case SubstantiveExamination = 'substantive_examination';
@@ -16,7 +19,7 @@ enum IpLegalStatus: string implements HasColor, HasLabel
     case Expired = 'expired';
     case Withdrawn = 'withdrawn';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::Filed => 'Permohonan Diajukan',

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ResearchResource\Pages;
 use App\Filament\Resources\ResearchResource\RelationManagers\MembersRelationManager;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Research;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -48,7 +49,8 @@ class ResearchResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informasi Penelitian')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Informasi Penelitian')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -149,6 +151,17 @@ class ResearchResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Judul Penelitian'],
+            'research_type' => ['label' => 'Jenis Penelitian'],
+            'scheme' => ['label' => 'Skema'],
+            'role' => ['label' => 'Peran'],
+            'funding_source' => ['label' => 'Sumber Dana Publik'],
+            'partner' => ['label' => 'Mitra Publik'],
+            'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
+            'description' => ['label' => 'Uraian Penelitian', 'type' => 'rich_editor'],
+            'outputs' => ['label' => 'Luaran Penelitian', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -181,9 +194,11 @@ class ResearchResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
+use App\Support\SafeUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +14,23 @@ class Profile extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'headline',
+            'affiliation',
+            'department',
+            'faculty',
+            'short_bio',
+            'biography',
+            'office_location',
+        ];
+    }
 
     protected $fillable = [
         'user_id',
@@ -136,6 +155,11 @@ class Profile extends Model
         return $this->hasMany(SocialLink::class)->orderBy('sort_order');
     }
 
+    public function socialMediaAccounts(): HasMany
+    {
+        return $this->hasMany(SocialMediaAccount::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function media(): HasMany
     {
         return $this->hasMany(Media::class);
@@ -153,5 +177,83 @@ class Profile extends Model
         return filled($this->academic_suffix)
             ? "{$base}, {$this->academic_suffix}"
             : $base;
+    }
+
+    public function orcidUrl(): ?string
+    {
+        if (blank($this->orcid_id)) {
+            return null;
+        }
+
+        $value = trim($this->orcid_id);
+
+        return SafeUrl::httpUrl($value)
+            ?? SafeUrl::httpUrl('https://orcid.org/'.ltrim($value, '/'));
+    }
+
+    public function scopusUrl(): ?string
+    {
+        if (blank($this->scopus_id)) {
+            return null;
+        }
+
+        $value = trim($this->scopus_id);
+
+        return SafeUrl::httpUrl($value)
+            ?? SafeUrl::httpUrl('https://www.scopus.com/authid/detail.uri?authorId='.rawurlencode($value));
+    }
+
+    public function sintaUrl(): ?string
+    {
+        if (blank($this->sinta_id)) {
+            return null;
+        }
+
+        $value = trim($this->sinta_id);
+
+        return SafeUrl::httpUrl($value)
+            ?? SafeUrl::httpUrl('https://sinta.kemdiktisaintek.go.id/authors/profile/'.rawurlencode($value));
+    }
+
+    public function googleScholarId(): ?string
+    {
+        if (blank($this->google_scholar_url)) {
+            return null;
+        }
+
+        $value = trim($this->google_scholar_url);
+
+        if (str_contains($value, '://')) {
+            $query = parse_url($value, PHP_URL_QUERY);
+            if (is_string($query)) {
+                parse_str($query, $params);
+                if (isset($params['user']) && is_string($params['user']) && trim($params['user']) !== '') {
+                    return trim($params['user']);
+                }
+            }
+
+            return null;
+        }
+
+        return preg_match('/^[A-Za-z0-9_-]{4,64}$/', $value) === 1 ? $value : null;
+    }
+
+    public function googleScholarUrl(): ?string
+    {
+        if (blank($this->google_scholar_url)) {
+            return null;
+        }
+
+        $value = trim($this->google_scholar_url);
+
+        if ($url = SafeUrl::httpUrl($value)) {
+            return $url;
+        }
+
+        if ($id = $this->googleScholarId()) {
+            return SafeUrl::httpUrl('https://scholar.google.com/citations?user='.rawurlencode($id));
+        }
+
+        return null;
     }
 }

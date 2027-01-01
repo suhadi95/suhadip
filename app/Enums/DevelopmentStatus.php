@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum DevelopmentStatus: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case Planning = 'planning';
     case InDevelopment = 'in_development';
     case Active = 'active';
@@ -14,7 +17,7 @@ enum DevelopmentStatus: string implements HasColor, HasLabel
     case Completed = 'completed';
     case Archived = 'archived';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::Planning => 'Perencanaan',

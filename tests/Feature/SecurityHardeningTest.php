@@ -28,7 +28,7 @@ class SecurityHardeningTest extends TestCase
     {
         $this->get('/up')->assertOk();
 
-        $response = $this->get('/');
+        $response = $this->get('/id');
         $response->assertOk()
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
@@ -97,9 +97,9 @@ class SecurityHardeningTest extends TestCase
             'published_at' => now()->subHour(),
         ]);
 
-        $this->get('/kontak')->assertOk()->assertDontSee('javascript:alert(1)', false);
-        $this->get('/publikasi/publikasi-link-aman')->assertOk()->assertDontSee('javascript:alert(2)', false);
-        $this->get('/karya-digital/proyek-link-aman')->assertOk()->assertDontSee('javascript:alert(3)', false);
+        $this->get('/id/kontak')->assertOk()->assertDontSee('javascript:alert(1)', false);
+        $this->get('/id/publikasi/publikasi-link-aman')->assertOk()->assertDontSee('javascript:alert(2)', false);
+        $this->get('/id/karya-digital/proyek-link-aman')->assertOk()->assertDontSee('javascript:alert(3)', false);
     }
 
     public function test_private_media_enforces_local_disk_and_nosniff_download_header(): void

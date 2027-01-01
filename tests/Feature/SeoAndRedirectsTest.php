@@ -205,16 +205,17 @@ class SeoAndRedirectsTest extends TestCase
             'status_code' => 301,
         ]);
 
-        $this->get('/artikel/artikel-v1')->assertRedirect('/artikel/artikel-v3')->assertStatus(301);
-        $this->get('/artikel/artikel-v2')->assertRedirect('/artikel/artikel-v3')->assertStatus(301);
-        $this->get('/artikel/artikel-v3')->assertOk();
+        $this->get('/artikel/artikel-v1')->assertRedirect('/id/artikel/artikel-v3')->assertStatus(301);
+        $this->get('/id/artikel/artikel-v2')->assertRedirect('/id/artikel/artikel-v3')->assertStatus(301);
+        $this->get('/en/artikel/artikel-v1')->assertRedirect('/en/artikel/artikel-v3')->assertStatus(301);
+        $this->get('/id/artikel/artikel-v3')->assertOk();
 
         $article->update(['slug' => 'artikel-v1']);
         $this->assertSame(0, SlugRedirect::query()->where('old_path', '/artikel/artikel-v1')->count());
-        $this->get('/artikel/artikel-v1')->assertOk();
+        $this->get('/id/artikel/artikel-v1')->assertOk();
 
         $article->update(['status' => ContentStatus::Draft]);
-        $this->get('/artikel/artikel-v2')->assertNotFound();
+        $this->get('/id/artikel/artikel-v2')->assertNotFound();
     }
 
     public function test_seo_meta_canonical_open_graph_and_factual_json_ld(): void
@@ -248,13 +249,13 @@ class SeoAndRedirectsTest extends TestCase
         ]);
         $publication->authors()->attach($author->id, ['author_order' => 1]);
 
-        $homeHtml = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('<link rel="canonical" href="'.route('home').'">', $homeHtml);
+        $homeHtml = $this->get('/id')->assertOk()->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="'.route('home', ['locale' => 'id']).'">', $homeHtml);
         $this->assertStringContainsString('<meta name="robots" content="index, follow">', $homeHtml);
         $this->assertStringContainsString('"@type":"Person"', $homeHtml);
 
-        $filteredHtml = $this->get('/publikasi?q=Arsitektur')->assertOk()->getContent();
-        $this->assertStringContainsString('<link rel="canonical" href="'.route('publications.index').'">', $filteredHtml);
+        $filteredHtml = $this->get('/id/publikasi?q=Arsitektur')->assertOk()->getContent();
+        $this->assertStringContainsString('<link rel="canonical" href="'.route('publications.index', ['locale' => 'id']).'">', $filteredHtml);
         $this->assertStringContainsString('<meta name="robots" content="noindex, follow">', $filteredHtml);
 
         $pubHtml = $this->get(route('publications.show', $publication->slug))->assertOk()->getContent();

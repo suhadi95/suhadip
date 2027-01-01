@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ExpertiseResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Expertise;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -44,7 +45,8 @@ class ExpertiseResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Bidang Keahlian')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Bidang Keahlian')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -88,6 +90,11 @@ class ExpertiseResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'name' => ['label' => 'Nama Bidang Keahlian'],
+            'category' => ['label' => 'Kategori'],
+            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -111,9 +118,11 @@ class ExpertiseResource extends Resource
                     ->sortable(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'skip_to_content' => 'Skip to main content',
+    'main_navigation' => 'Main navigation',
+    'mobile_navigation' => 'Mobile navigation menu',
+    'mobile_menu_drawer' => 'Mobile navigation',
+    'breadcrumb' => 'Breadcrumb',
+    'home' => 'Home',
+    'profile' => 'Profile',
+    'tridarma' => 'Three Pillars (Tridarma)',
+    'publications' => 'Publications',
+    'more' => 'More',
+    'professional' => 'Professional Portfolio',
+    'digital_works' => 'Digital Works',
+    'articles' => 'Articles',
+    'cv' => 'CV',
+    'contact' => 'Contact',
+    'menu' => 'Menu',
+    'close_menu' => 'Close menu',
+    'footer_nav_heading' => 'Navigation',
+    'footer_channels_heading' => 'Profiles & Channels',
+    'footer_view_contact' => 'View contact information',
+    'footer_download_cv' => 'Download Public CV (PDF)',
+    'open_in_new_tab' => 'opens in a new tab',
+    'social_media' => 'Social media',
+];

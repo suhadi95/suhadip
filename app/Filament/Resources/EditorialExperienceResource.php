@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\EditorialRole;
 use App\Filament\Resources\EditorialExperienceResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\EditorialExperience;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -46,7 +47,8 @@ class EditorialExperienceResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informasi Editor / Reviewer Jurnal')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Informasi Editor / Reviewer Jurnal')
                 ->description('Jangan menyimpan naskah manuskrip atau isi peer-review yang bersifat rahasia.')
                 ->columns(2)
                 ->schema([
@@ -123,6 +125,10 @@ class EditorialExperienceResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'period_label' => ['label' => 'Keterangan Periode'],
+            'description' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -154,12 +160,14 @@ class EditorialExperienceResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('role')
                     ->label('Peran')
                     ->options(EditorialRole::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

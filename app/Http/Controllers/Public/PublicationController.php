@@ -17,6 +17,7 @@ class PublicationController extends Controller
         $keyword = trim($request->string('q')->toString());
 
         $publications = Publication::published()
+            ->withTranslationsForLocale()
             ->with('authors')
             ->when($type !== '', fn ($q) => $q->where('publication_type', $type))
             ->when($year !== null, fn ($q) => $q->where('publication_year', $year))
@@ -53,6 +54,7 @@ class PublicationController extends Controller
     public function show(string $slug): View
     {
         $publication = Publication::published()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
             ->with('authors')
             ->firstOrFail();

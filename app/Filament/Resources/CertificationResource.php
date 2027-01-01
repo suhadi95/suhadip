@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\CertificationRecordType;
 use App\Filament\Resources\CertificationResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Certification;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -46,7 +47,8 @@ class CertificationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Sertifikasi / Pengembangan Profesional')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Sertifikasi / Pengembangan Profesional')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -112,6 +114,11 @@ class CertificationResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Nama Sertifikasi / Pelatihan / Kursus'],
+            'issuer' => ['label' => 'Lembaga Penerbit / Penyelenggara'],
+            'description' => ['label' => 'Deskripsi Singkat', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -140,12 +147,14 @@ class CertificationResource extends Resource
                     ->sortable(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('record_type')
                     ->label('Jenis Catatan')
                     ->options(CertificationRecordType::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

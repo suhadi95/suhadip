@@ -15,6 +15,7 @@ class ContactController extends Controller
         $settings = $context->settings();
 
         $contactLinks = SocialLink::visible()
+            ->withTranslationsForLocale()
             ->where('show_in_contact', true)
             ->get();
 

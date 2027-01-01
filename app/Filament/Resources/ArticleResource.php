@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArticleResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Article;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -47,7 +48,8 @@ class ArticleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Konten Artikel')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Konten Artikel')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -120,6 +122,12 @@ class ArticleResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Judul Artikel'],
+            'excerpt' => ['label' => 'Ringkasan / Lead', 'type' => 'textarea', 'rows' => 3],
+            'content' => ['label' => 'Isi Artikel', 'type' => 'rich_editor'],
+            'featured_image_alt' => ['label' => 'Alt Text Gambar Unggulan'],
+        ]),
         ]);
     }
 
@@ -144,6 +152,7 @@ class ArticleResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
                 PublicationStatusSchema::publishedAtColumn(),
             ])
             ->filters([
@@ -151,6 +160,7 @@ class ArticleResource extends Resource
                     ->label('Kategori')
                     ->relationship('category', 'name'),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

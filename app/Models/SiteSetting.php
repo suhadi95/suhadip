@@ -2,12 +2,28 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SiteSetting extends Model
 {
     use HasFactory;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'site_name',
+            'site_tagline',
+            'meta_description',
+            'footer_text',
+            'public_contact_note',
+        ];
+    }
 
     protected $fillable = [
         'site_name',

@@ -105,3 +105,37 @@ Dokumen ini mencatat keputusan resmi arsitektur dan produk yang ditetapkan sebel
   - Gunakan versi dependency terbaru yang kompatibel dan simpan versi aktual hasil resolusi di `composer.lock` dan `package-lock.json`.
   - Jangan memaksakan nomor patch versi yang belum diverifikasi pada constraint manual.
 - **Konsekuensi:** Reproduksibilitas build terjaga lewat lockfile tanpa risiko constraint buatan yang gagal teresolusi saat instalasi.
+
+---
+
+## ADR-011 — Pemisahan Flag Unggulan Beranda (`featured`) dan Unggulan CV Ringkas (`featured_in_brief_cv`)
+- **Status:** Disetujui (2027-01-01)
+- **Konteks:** Aplikasi sudah memiliki kolom `featured` pada 8 tabel (`researches`, `community_services`, `funding_grants`, `publications`, `intellectual_properties`, `awards`, `digital_projects`, `articles`) yang digunakan untuk memprioritaskan tampilan Beranda. Rencana pengembangan membutuhkan kurasi **CV Ringkas** tanpa mengubah makna atau merusak pilihan konten Beranda yang sudah ada.
+- **Keputusan:**
+  - Pertahankan kolom `featured` yang sudah ada pada 8 tabel sebagai flag **Unggulan Beranda**. Jangan menambahkan kolom `featured` baru pada `editorial_experiences` maupun `certifications`.
+  - Tambahkan kolom terpisah `featured_in_brief_cv` (`boolean`, default `false`, indexed) pada 11 tabel kegiatan yang relevan masuk CV Ringkas (`experiences`, `editorial_experiences`, `courses`, `teaching_activities`, `researches`, `community_services`, `funding_grants`, `publications`, `intellectual_properties`, `certifications`, `awards`).
+  - Terapkan fallback otomatis ke N item `published` terbaru pada Beranda maupun CV Ringkas apabila belum ada item unggulan yang ditandai, sehingga data lama (`false` semua) tidak menyebabkan halaman kosong.
+- **Konsekuensi:** Admin memiliki kontrol independen antara konten Beranda dan CV Ringkas melalui helper `FeaturedSchema`, tanpa duplikasi data bilingual (`content_translations` tidak terpengaruh).
+
+---
+
+## ADR-012 — Implementasi CV Ringkas & CV Lengkap Berbasis Query Parameter dan CSS A4 Print
+- **Status:** Disetujui (2027-01-01)
+- **Konteks:** Dibutuhkan dua varian CV (CV Ringkas dan CV Lengkap) dengan tetap mempertahankan rute `/id/curriculum-vitae`, `/en/curriculum-vitae`, dan perilaku download PDF statis `/cv` (`public_cv_path`).
+- **Keputusan:**
+  - Gunakan query parameter `?mode=brief` dan `?mode=full` pada rute `cv.show` (`/{locale}/curriculum-vitae`), dengan mode default dapat dikonfigurasi di `site_settings` (`default_cv_mode`, nilai awal `'full'` agar kompatibel 100% dengan 53 test existing).
+  - Tetap gunakan mekanisme cetak/simpan PDF berbasis browser (`window.print()` + CSS `@page A4`) tanpa menambah library PDF generator server-side.
+  - Pertahankan aturan anti-duplikasi pengajaran: `Course` hanya ditampilkan sebagai fallback bila `TeachingActivity` published kosong.
+  - Pertahankan `/cv` (`CvController`) dan `Profile::public_cv_path` tanpa perubahan.
+- **Konsekuensi:** Rute kanonik dan kontrak test existing tetap utuh, query string `?mode=` otomatis dipertahankan oleh language switcher bilingual, dan beban pemeliharaan dependensi tetap minimal.
+
+---
+
+## ADR-013 — Sumber Data Faktual dan Caching Statistik Aktivitas Akademik Beranda
+- **Status:** Disetujui (2027-01-01)
+- **Konteks:** Beranda akan menampilkan blok Statistik Aktivitas Akademik menggunakan data aktual dari database tanpa melanggar aturan privasi atau menurunkan performa.
+- **Keputusan:**
+  - Hitung seluruh 8 metrik secara terpusat di `AcademicStatsService` (termasuk **Sertifikasi & Pelatihan** sebagai metrik ke-8) dengan filter `profile_id` profil utama, `published()`, serta scope visibilitas khusus (`FundingGrant::awarded()` untuk Hibah, `DigitalProject::publiclyListed()` untuk Karya Digital).
+  - Sediakan toggle `show_home_statistics` pada `site_settings` (default `true`).
+  - Cache hasil hitungan per profil (`public.academic_stats.profile.{id}`, TTL 15 menit) dan lakukan invalidasi otomatis pada `saved`/`deleted` di `HasPublicationStatus` (termasuk saat `profile_id` berubah atau `Profile` diperbarui).
+- **Konsekuensi:** Angka statistik selalu faktual, bebas kebocoran data draft/privat/proposal, dan berkinerja cepat.

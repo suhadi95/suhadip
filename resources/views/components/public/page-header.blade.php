@@ -4,10 +4,10 @@
     'breadcrumbs' => [],
 ])
 
-<section class="border-b border-line bg-surface">
-    <div class="mx-auto max-w-[1200px] px-4.5 py-10 sm:px-6 lg:px-10 lg:py-12">
+<section class="border-b border-line bg-canvas">
+    <div class="mx-auto max-w-[1200px] px-5 py-10 sm:px-7 lg:px-10 lg:py-12">
         @if (! empty($breadcrumbs))
-            <nav aria-label="Breadcrumb" class="mb-4 text-sm text-muted">
+            <nav aria-label="{{ __('nav.breadcrumb') }}" class="mb-4 text-sm text-muted">
                 <ol class="flex flex-wrap items-center gap-2">
                     @foreach ($breadcrumbs as $crumb)
                         @if (! $loop->last && isset($crumb['url']))
@@ -25,12 +25,12 @@
             </nav>
         @endif
 
-        <h1 class="font-display text-3xl font-bold leading-tight text-brand-950 sm:text-4xl lg:text-[42px]">
+        <h1 class="font-display text-3xl font-medium leading-tight text-ink sm:text-4xl lg:text-[40px]">
             {{ $title }}
         </h1>
 
         @if (filled($description))
-            <p class="mt-3 max-w-3xl text-base leading-relaxed text-body sm:text-lg">
+            <p class="mt-3 max-w-[65ch] text-base leading-relaxed text-body sm:text-lg">
                 {{ $description }}
             </p>
         @endif

@@ -6,6 +6,7 @@ use App\Enums\PublicationType;
 use App\Filament\Resources\PublicationResource\Pages;
 use App\Filament\Resources\PublicationResource\RelationManagers\AuthorsRelationManager;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Publication;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -48,7 +49,8 @@ class PublicationResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Metadata Bibliografis')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Metadata Bibliografis')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -153,6 +155,10 @@ class PublicationResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'translated_title' => ['label' => 'Judul Terjemahan (Pendamping, Opsional)', 'source_field' => 'title'],
+            'abstract' => ['label' => 'Abstrak', 'type' => 'textarea', 'rows' => 5],
+        ]),
         ]);
     }
 
@@ -191,12 +197,14 @@ class PublicationResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('publication_type')
                     ->label('Jenis Publikasi')
                     ->options(PublicationType::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

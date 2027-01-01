@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProfileResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Profile;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -46,7 +47,8 @@ class ProfileResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Identitas Utama')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Identitas Utama')
                 ->columns(2)
                 ->schema([
                     TextInput::make('full_name')
@@ -127,19 +129,26 @@ class ProfileResource extends Resource
                 ->schema([
                     TextInput::make('orcid_id')
                         ->label('ORCID iD')
+                        ->placeholder('0000-0000-0000-0000')
+                        ->helperText('Masukkan ID ORCID; tautan ke orcid.org dibuat otomatis.')
                         ->maxLength(100),
 
                     TextInput::make('scopus_id')
                         ->label('Scopus Author ID')
+                        ->placeholder('57190000000')
+                        ->helperText('Masukkan Author ID Scopus; tautan ke scopus.com dibuat otomatis.')
                         ->maxLength(100),
 
                     TextInput::make('sinta_id')
                         ->label('SINTA ID')
+                        ->placeholder('6794456')
+                        ->helperText('Masukkan ID SINTA; tautan ke sinta.kemdiktisaintek.go.id dibuat otomatis.')
                         ->maxLength(100),
 
                     TextInput::make('google_scholar_url')
-                        ->label('URL Google Scholar')
-                        ->url()
+                        ->label('Google Scholar (ID atau URL)')
+                        ->placeholder('0N4FFn0AAAAJ atau https://scholar.google.com/citations?user=...')
+                        ->helperText('Bisa diisi ID Google Scholar saja atau URL profil lengkap; tautan dan ID cetak diproses otomatis.')
                         ->maxLength(255),
                 ]),
 
@@ -172,6 +181,15 @@ class ProfileResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'headline' => ['label' => 'Posisi / Ringkasan Peran'],
+            'affiliation' => ['label' => 'Institusi / Afiliasi'],
+            'faculty' => ['label' => 'Fakultas'],
+            'department' => ['label' => 'Program Studi / Departemen'],
+            'short_bio' => ['label' => 'Ringkasan Singkat', 'type' => 'textarea', 'rows' => 3],
+            'biography' => ['label' => 'Biografi Lengkap', 'type' => 'rich_editor'],
+            'office_location' => ['label' => 'Lokasi Kantor / Ruang Kerja'],
+        ]),
         ]);
     }
 
@@ -194,10 +212,12 @@ class ProfileResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
                 PublicationStatusSchema::publishedAtColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

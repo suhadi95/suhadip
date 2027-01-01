@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EditorialRole;
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,18 @@ class EditorialExperience extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'period_label',
+            'description',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

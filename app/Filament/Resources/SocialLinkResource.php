@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SocialLinkResource\Pages;
+use App\Filament\Support\TranslatableFields;
 use App\Models\SocialLink;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -40,63 +41,67 @@ class SocialLinkResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Tautan Profil Akademik & Kanal Profesional')
-                ->columns(2)
-                ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil (Opsional)')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->nullable(),
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Tautan Profil Akademik & Kanal Profesional')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('profile_id')
+                            ->label('Profil (Opsional)')
+                            ->relationship('profile', 'full_name')
+                            ->searchable()
+                            ->preload()
+                            ->nullable(),
 
-                    Select::make('platform')
-                        ->label('Platform')
-                        ->options([
-                            'orcid' => 'ORCID',
-                            'google_scholar' => 'Google Scholar',
-                            'scopus' => 'Scopus',
-                            'sinta' => 'SINTA',
-                            'linkedin' => 'LinkedIn',
-                            'github' => 'GitHub',
-                            'website' => 'Situs Pribadi / Lab',
-                            'other' => 'Lainnya',
-                        ])
-                        ->required(),
+                        Select::make('platform')
+                            ->label('Platform')
+                            ->options([
+                                'orcid' => 'ORCID',
+                                'google_scholar' => 'Google Scholar',
+                                'scopus' => 'Scopus',
+                                'sinta' => 'SINTA',
+                                'linkedin' => 'LinkedIn',
+                                'github' => 'GitHub',
+                                'website' => 'Situs Pribadi / Lab',
+                                'other' => 'Lainnya',
+                            ])
+                            ->required(),
 
-                    TextInput::make('label')
-                        ->label('Label Tampil')
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('label')
+                            ->label('Label Tampil')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('url')
-                        ->label('URL Resmi')
-                        ->url()
-                        ->required()
-                        ->maxLength(255),
+                        TextInput::make('url')
+                            ->label('URL Resmi')
+                            ->url()
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    Toggle::make('is_verified')
-                        ->label('Terverifikasi')
-                        ->default(true),
+                        Toggle::make('is_verified')
+                            ->label('Terverifikasi')
+                            ->default(true),
 
-                    Toggle::make('is_visible')
-                        ->label('Tampilkan di Publik')
-                        ->default(true),
+                        Toggle::make('is_visible')
+                            ->label('Tampilkan di Publik')
+                            ->default(true),
 
-                    Toggle::make('show_in_footer')
-                        ->label('Tampilkan di Footer')
-                        ->default(true),
+                        Toggle::make('show_in_footer')
+                            ->label('Tampilkan di Footer')
+                            ->default(true),
 
-                    Toggle::make('show_in_contact')
-                        ->label('Tampilkan di Halaman Kontak')
-                        ->default(true),
-                ]),
+                        Toggle::make('show_in_contact')
+                            ->label('Tampilkan di Halaman Kontak')
+                            ->default(true),
+                    ]),
+            ], [
+                'label' => ['label' => 'Label Tampil'],
+            ]),
         ]);
     }
 
@@ -125,6 +130,11 @@ class SocialLinkResource extends Resource
                 TextColumn::make('sort_order')
                     ->label('Urutan')
                     ->sortable(),
+
+                TranslatableFields::tableColumn(),
+            ])
+            ->filters([
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

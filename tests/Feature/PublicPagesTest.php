@@ -48,26 +48,30 @@ class PublicPagesTest extends TestCase
     public function test_all_public_canonical_routes_render_when_empty(): void
     {
         foreach ([
-            '/',
-            '/profil',
-            '/profil/pendidikan',
-            '/profil/pengalaman',
-            '/profil/jabatan-akademik',
-            '/profil/keahlian',
-            '/tridarma',
-            '/tridarma/pengajaran',
-            '/tridarma/penelitian',
-            '/tridarma/pengabdian',
-            '/tridarma/hibah',
-            '/publikasi',
-            '/portofolio-profesional',
-            '/portofolio-profesional/editor-reviewer',
-            '/portofolio-profesional/hki',
-            '/portofolio-profesional/sertifikasi',
-            '/portofolio-profesional/penghargaan',
-            '/karya-digital',
-            '/artikel',
-            '/kontak',
+            '/id',
+            '/id/profil',
+            '/id/profil/pendidikan',
+            '/id/profil/pengalaman',
+            '/id/profil/jabatan-akademik',
+            '/id/profil/keahlian',
+            '/id/tridarma',
+            '/id/tridarma/pengajaran',
+            '/id/tridarma/penelitian',
+            '/id/tridarma/pengabdian',
+            '/id/tridarma/hibah',
+            '/id/publikasi',
+            '/id/portofolio-profesional',
+            '/id/portofolio-profesional/editor-reviewer',
+            '/id/portofolio-profesional/hki',
+            '/id/portofolio-profesional/sertifikasi',
+            '/id/portofolio-profesional/penghargaan',
+            '/id/karya-digital',
+            '/id/artikel',
+            '/id/kontak',
+            '/en',
+            '/en/profil',
+            '/en/publikasi',
+            '/en/curriculum-vitae',
         ] as $uri) {
             $this->get($uri)
                 ->assertOk()
@@ -369,61 +373,134 @@ class PublicPagesTest extends TestCase
         ]);
         $article->tags()->attach($tag);
 
-        $this->get('/')
+        $this->get('/id')
             ->assertOk()
             ->assertSee('Dr. Akademisi Terverifikasi')
             ->assertDontSee('Riset Draft Rahasia')
             ->assertDontSee('Publikasi Jadwal Masa Depan');
 
-        $this->get('/tridarma/penelitian/'.$researchPub->slug)->assertOk();
-        $this->get('/tridarma/penelitian/'.$researchDraft->slug)->assertNotFound();
-        $this->get('/tridarma/pengabdian/'.$servicePub->slug)->assertOk();
+        $this->get('/id/tridarma/penelitian/'.$researchPub->slug)->assertOk();
+        $this->get('/id/tridarma/penelitian/'.$researchDraft->slug)->assertNotFound();
+        $this->get('/id/tridarma/pengabdian/'.$servicePub->slug)->assertOk();
 
-        $this->get('/tridarma/hibah/'.$grantHiddenAmount->slug)
+        $this->get('/id/tridarma/hibah/'.$grantHiddenAmount->slug)
             ->assertOk()
             ->assertDontSee('99.000.000')
             ->assertDontSee('KONTRAK-RAHASIA-001');
 
-        $this->get('/publikasi?q=Artikel')
+        $this->get('/id/publikasi?q=Artikel')
             ->assertOk()
             ->assertSee('Artikel Ilmiah Terbit')
             ->assertSee('Penulis Satu, Penulis Dua')
             ->assertDontSee('Publikasi Jadwal Masa Depan');
 
-        $this->get('/publikasi/'.$pub->slug)
+        $this->get('/id/publikasi/'.$pub->slug)
             ->assertOk()
             ->assertSee('SINTA 2')
             ->assertDontSee('Abstrak rahasia tidak tampil.');
 
-        $this->get('/publikasi/'.$pubScheduled->slug)->assertNotFound();
+        $this->get('/id/publikasi/'.$pubScheduled->slug)->assertNotFound();
 
-        $this->get('/karya-digital')
+        $this->get('/id/karya-digital')
             ->assertOk()
             ->assertSee('Alat Desktop Lokal')
             ->assertDontSee('Proyek Unlisted')
             ->assertDontSee('Proyek Privat')
             ->assertDontSee('Buka Aplikasi');
 
-        $this->get('/karya-digital/'.$localProject->slug)
+        $this->get('/id/karya-digital/'.$localProject->slug)
             ->assertOk()
             ->assertDontSee('Buka Aplikasi');
-        $this->get('/karya-digital/'.$unlistedProject->slug)->assertOk();
-        $this->get('/karya-digital/'.$privateProject->slug)->assertNotFound();
+        $this->get('/id/karya-digital/'.$unlistedProject->slug)->assertOk();
+        $this->get('/id/karya-digital/'.$privateProject->slug)->assertNotFound();
 
-        $this->get('/artikel?category=teknologi')
+        $this->get('/id/artikel?category=teknologi')
             ->assertOk()
             ->assertSee('Artikel Publik Aman');
 
-        $this->get('/artikel/'.$article->slug)
+        $this->get('/id/artikel/'.$article->slug)
             ->assertOk()
             ->assertSee('Konten aman.')
             ->assertDontSee('<script>alert(1)</script>', false);
 
-        $this->get('/kontak')
+        $this->get('/id/kontak')
             ->assertOk()
             ->assertSee('publik@example.test')
             ->assertSee('ORCID Resmi')
             ->assertDontSee('Tautan Privat')
             ->assertDontSee('<form', false);
+    }
+
+    public function test_profile_page_renders_clickable_external_academic_identities_including_google_scholar(): void
+    {
+        Profile::create([
+            'full_name' => 'Suhadi Parman',
+            'academic_suffix' => 'M.Kom.',
+            'slug' => 'suhadi-parman',
+            'orcid_id' => '0009-0005-3159-4002',
+            'scopus_id' => '57190000001',
+            'sinta_id' => '6794456',
+            'google_scholar_url' => '0N4FFn0AAAAJ',
+            'is_primary' => true,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $this->get(route('profile.index'))
+            ->assertOk()
+            ->assertSee('href="https://orcid.org/0009-0005-3159-4002"', false)
+            ->assertSee('href="https://www.scopus.com/authid/detail.uri?authorId=57190000001"', false)
+            ->assertSee('href="https://sinta.kemdiktisaintek.go.id/authors/profile/6794456"', false)
+            ->assertSee('href="https://scholar.google.com/citations?user=0N4FFn0AAAAJ"', false)
+            ->assertSee('0N4FFn0AAAAJ');
+    }
+
+    public function test_header_displays_full_name_without_academic_suffix_and_hero_uses_editorial_link_button(): void
+    {
+        Profile::create([
+            'full_name' => 'Suhadi Parman',
+            'academic_suffix' => 'M.Kom.',
+            'slug' => 'suhadi-parman',
+            'is_primary' => true,
+            'status' => ContentStatus::Published,
+            'published_at' => now()->subDay(),
+        ]);
+
+        $response = $this->get('/id')->assertOk();
+        $html = $response->getContent();
+
+        $this->assertIsString($html);
+        $this->assertMatchesRegularExpression('/<header\b[^>]*>.*?Suhadi Parman.*?<\/header>/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/<header\b[^>]*>.*?Suhadi Parman, M\.Kom\..*?<\/header>/s', $html);
+        $this->assertMatchesRegularExpression('/<h1\b[^>]*>\s*Suhadi Parman, M\.Kom\.\s*<\/h1>/s', $html);
+        $response->assertSee('class="btn-editorial-link"', false);
+    }
+
+    public function test_subpages_keep_sibling_navigation_tabs_visible_and_mark_active_tab(): void
+    {
+        $this->get('/id/profil/pendidikan')
+            ->assertOk()
+            ->assertSee(route('profile.educations'), false)
+            ->assertSee(route('profile.experiences'), false)
+            ->assertSee(route('profile.positions'), false)
+            ->assertSee(route('profile.expertises'), false)
+            ->assertSee('href="'.route('profile.educations').'"', false)
+            ->assertSee('aria-current="page"', false);
+
+        $this->get('/id/tridarma/penelitian')
+            ->assertOk()
+            ->assertSee(route('tridarma.teaching'), false)
+            ->assertSee(route('tridarma.research.index'), false)
+            ->assertSee(route('tridarma.service.index'), false)
+            ->assertSee(route('tridarma.grants.index'), false)
+            ->assertSee('aria-current="page"', false);
+
+        $this->get('/id/portofolio-profesional/hki')
+            ->assertOk()
+            ->assertSee(route('professional.editorial'), false)
+            ->assertSee(route('professional.hki'), false)
+            ->assertSee(route('professional.certifications'), false)
+            ->assertSee(route('professional.awards'), false)
+            ->assertSee('aria-current="page"', false);
     }
 }

@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum PublicationType: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case JournalArticle = 'journal_article';
     case ConferencePaper = 'conference_paper';
     case Book = 'book';
@@ -14,7 +17,7 @@ enum PublicationType: string implements HasColor, HasLabel
     case Monograph = 'monograph';
     case Other = 'other';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::JournalArticle => 'Artikel Jurnal',

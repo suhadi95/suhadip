@@ -1,4 +1,7 @@
 @php
+    $translatedTitle = app()->getLocale() !== 'id' ? $publication->t('translated_title') : null;
+    $resolvedAbstract = $publication->show_abstract_publicly ? $publication->t('abstract') : null;
+
     $publicationJsonLd = array_filter([
         '@context' => 'https://schema.org',
         '@type' => 'ScholarlyArticle',
@@ -19,7 +22,7 @@
 
 <x-layouts.public
     :title="$publication->title"
-    :description="$publication->show_abstract_publicly ? $publication->abstract : null"
+    :description="$resolvedAbstract"
     :canonical="route('publications.show', $publication->slug)"
     og-type="article"
     :structured-data="$publicationJsonLd"
@@ -28,30 +31,38 @@
         :title="$publication->title"
         :description="$publication->authors->isNotEmpty() ? $publication->formattedAuthorList() : null"
         :breadcrumbs="[
-            ['label' => 'Beranda', 'url' => route('home')],
-            ['label' => 'Publikasi', 'url' => route('publications.index')],
+            ['label' => __('nav.home'), 'url' => route('home')],
+            ['label' => __('nav.publications'), 'url' => route('publications.index')],
             ['label' => \Illuminate\Support\Str::limit($publication->title, 50)],
         ]"
     />
 
-    <div class="mx-auto max-w-[1200px] px-4.5 py-10 sm:px-6 lg:px-10 lg:py-14">
+    <div class="mx-auto max-w-[1200px] px-5 py-10 sm:px-7 lg:px-10 lg:py-14">
+        <x-public.translation-fallback-notice :model="$publication" />
+
+        @if (filled($translatedTitle) && $translatedTitle !== $publication->title)
+            <p class="mb-6 text-sm italic text-muted">
+                {{ __('pages.publications.translated_title_label') }}: <span class="text-ink">{{ $translatedTitle }}</span>
+            </p>
+        @endif
+
         <div class="grid gap-10 lg:grid-cols-12">
             <div class="space-y-8 lg:col-span-8">
-                @if ($publication->show_abstract_publicly && filled($publication->abstract))
-                    <section class="rounded-xl border border-line bg-surface p-6">
-                        <h2 class="font-display text-xl font-bold text-brand-950">Abstrak</h2>
-                        <p class="mt-3 whitespace-pre-line text-base leading-relaxed text-body">
-                            {{ $publication->abstract }}
+                @if ($publication->show_abstract_publicly && filled($resolvedAbstract))
+                    <section>
+                        <h2 class="font-display text-2xl font-medium text-ink">{{ __('pages.publications.abstract') }}</h2>
+                        <p class="mt-3 max-w-[65ch] whitespace-pre-line font-display text-lg leading-relaxed text-body">
+                            {{ $resolvedAbstract }}
                         </p>
                     </section>
                 @endif
 
                 @if ($publication->authors->isNotEmpty())
                     <section>
-                        <h2 class="font-display text-xl font-bold text-brand-950">Urutan Penulis</h2>
-                        <ol class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+                        <h2 class="font-display text-2xl font-medium text-ink">{{ __('pages.publications.author_order') }}</h2>
+                        <ol class="mt-3 divide-y divide-line border-t border-b border-line">
                             @foreach ($publication->authors as $author)
-                                <li class="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+                                <li class="flex flex-wrap items-center justify-between gap-2 py-3.5 text-sm">
                                     <div>
                                         <p class="font-semibold text-ink">
                                             {{ $author->pivot?->author_order }}. {{ $author->full_name }}
@@ -65,7 +76,7 @@
                                             <span class="text-xs text-muted">{{ $author->pivot->author_role }}</span>
                                         @endif
                                         @if ($author->pivot?->is_corresponding)
-                                            <x-public.status-badge tone="info">Corresponding</x-public.status-badge>
+                                            <x-public.status-badge tone="info">{{ __('common.corresponding') }}</x-public.status-badge>
                                         @endif
                                     </div>
                                 </li>
@@ -76,50 +87,50 @@
             </div>
 
             <aside class="lg:col-span-4">
-                <div class="rounded-xl border border-line bg-surface p-6">
-                    <h2 class="font-display text-base font-semibold text-brand-950">Metadata Bibliografis</h2>
+                <div class="rounded-md border border-line bg-surface-soft p-6">
+                    <h2 class="font-display text-lg font-medium text-ink">{{ __('pages.publications.bibliographic_metadata') }}</h2>
                     <dl class="mt-4 space-y-3 text-sm">
                         <div>
-                            <dt class="text-xs text-muted">Jenis Publikasi</dt>
+                            <dt class="text-xs text-muted">{{ __('pages.publications.publication_type') }}</dt>
                             <dd class="font-medium text-ink">{{ $publication->publication_type->getLabel() }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs text-muted">Tahun Terbit</dt>
+                            <dt class="text-xs text-muted">{{ __('pages.publications.publication_year') }}</dt>
                             <dd class="font-medium text-ink">{{ $publication->publication_year }}</dd>
                         </div>
                         @if (filled($publication->journal_or_publisher))
                             <div>
-                                <dt class="text-xs text-muted">Jurnal / Penerbit</dt>
+                                <dt class="text-xs text-muted">{{ __('pages.publications.journal_or_publisher') }}</dt>
                                 <dd class="font-medium text-ink">{{ $publication->journal_or_publisher }}</dd>
                             </div>
                         @endif
                         @if (filled($publication->volume) || filled($publication->issue) || filled($publication->pages))
                             <div>
-                                <dt class="text-xs text-muted">Volume / Nomor / Halaman</dt>
+                                <dt class="text-xs text-muted">{{ __('pages.publications.volume_issue_pages') }}</dt>
                                 <dd class="font-medium text-ink">
                                     {{ collect([
                                         filled($publication->volume) ? 'Vol. '.$publication->volume : null,
                                         filled($publication->issue) ? 'No. '.$publication->issue : null,
-                                        filled($publication->pages) ? 'hlm. '.$publication->pages : null,
+                                        filled($publication->pages) ? 'pp. '.$publication->pages : null,
                                     ])->filter()->implode(', ') }}
                                 </dd>
                             </div>
                         @endif
                         @if (filled($publication->isbn_issn))
                             <div>
-                                <dt class="text-xs text-muted">ISSN / ISBN</dt>
+                                <dt class="text-xs text-muted">{{ __('pages.publications.issn_isbn') }}</dt>
                                 <dd class="font-medium text-ink">{{ $publication->isbn_issn }}</dd>
                             </div>
                         @endif
                         @if (filled($publication->doi))
                             <div>
-                                <dt class="text-xs text-muted">DOI</dt>
+                                <dt class="text-xs text-muted">{{ __('pages.publications.doi') }}</dt>
                                 <dd class="break-words font-medium text-ink">{{ $publication->doi }}</dd>
                             </div>
                         @endif
                         @if ($publication->is_indexing_verified && filled($publication->indexing_label))
                             <div>
-                                <dt class="text-xs text-muted">Indeksasi Terverifikasi</dt>
+                                <dt class="text-xs text-muted">{{ __('pages.publications.verified_indexing') }}</dt>
                                 <dd class="mt-1">
                                     <x-public.status-badge tone="info">{{ $publication->indexing_label }}</x-public.status-badge>
                                 </dd>
@@ -135,7 +146,7 @@
                                 rel="noopener noreferrer"
                                 class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800"
                             >
-                                Menuju Sumber Resmi
+                                {{ __('common.official_source') }}
                             </a>
                         @endif
                         @if ($safePdfUrl = \App\Support\SafeUrl::httpUrl($publication->pdf_url))
@@ -143,9 +154,9 @@
                                 href="{{ $safePdfUrl }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-brand-950 hover:bg-surface-soft"
+                                class="btn-editorial-link w-full justify-center"
                             >
-                                Unduh Naskah Resmi
+                                {{ __('common.download_official_manuscript') }}
                             </a>
                         @endif
                     </div>

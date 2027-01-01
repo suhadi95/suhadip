@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CertificationRecordType;
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,6 +13,19 @@ class Certification extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'title',
+            'issuer',
+            'description',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

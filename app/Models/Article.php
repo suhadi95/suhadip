@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\RecordsSlugRedirects;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,21 @@ class Article extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
     use RecordsSlugRedirects;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'title',
+            'excerpt',
+            'content',
+            'featured_image_alt',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

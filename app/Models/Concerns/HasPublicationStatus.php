@@ -10,8 +10,12 @@ trait HasPublicationStatus
 {
     protected static function bootHasPublicationStatus(): void
     {
-        static::saved(fn () => Cache::forget('public.sitemap.xml'));
-        static::deleted(fn () => Cache::forget('public.sitemap.xml'));
+        static::saved(function (): void {
+            Cache::forget('public.sitemap.xml');
+        });
+        static::deleted(function (): void {
+            Cache::forget('public.sitemap.xml');
+        });
     }
 
     protected function initializeHasPublicationStatus(): void

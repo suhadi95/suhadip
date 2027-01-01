@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\AcademicPositionResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\AcademicPosition;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -45,7 +46,8 @@ class AcademicPositionResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Jabatan Fungsional / Akademik')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Jabatan Fungsional / Akademik')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -110,6 +112,12 @@ class AcademicPositionResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'position_title' => ['label' => 'Jabatan Akademik'],
+            'rank_grade' => ['label' => 'Pangkat / Golongan'],
+            'institution' => ['label' => 'Institusi'],
+            'notes' => ['label' => 'Catatan Publik', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -137,9 +145,11 @@ class AcademicPositionResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

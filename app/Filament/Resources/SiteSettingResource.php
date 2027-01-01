@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SiteSettingResource\Pages;
+use App\Filament\Support\TranslatableFields;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -37,44 +38,52 @@ class SiteSettingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Identitas & SEO Dasar Situs')
-                ->schema([
-                    TextInput::make('site_name')
-                        ->label('Nama Situs')
-                        ->required()
-                        ->maxLength(255),
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Identitas & SEO Dasar Situs')
+                    ->schema([
+                        TextInput::make('site_name')
+                            ->label('Nama Situs')
+                            ->required()
+                            ->maxLength(255),
 
-                    TextInput::make('site_tagline')
-                        ->label('Tagline / Deskripsi Singkat')
-                        ->maxLength(255),
+                        TextInput::make('site_tagline')
+                            ->label('Tagline / Deskripsi Singkat')
+                            ->maxLength(255),
 
-                    Textarea::make('meta_description')
-                        ->label('Meta Description Default')
-                        ->rows(3)
-                        ->maxLength(500),
+                        Textarea::make('meta_description')
+                            ->label('Meta Description Default')
+                            ->rows(3)
+                            ->maxLength(500),
 
-                    Textarea::make('footer_text')
-                        ->label('Teks Ringkas Footer')
-                        ->rows(2)
-                        ->maxLength(500),
+                        Textarea::make('footer_text')
+                            ->label('Teks Ringkas Footer')
+                            ->rows(2)
+                            ->maxLength(500),
 
-                    Toggle::make('robots_index_enabled')
-                        ->label('Izinkan Indeks Mesin Pencari (robots.txt)')
-                        ->default(true),
-                ]),
+                        Toggle::make('robots_index_enabled')
+                            ->label('Izinkan Indeks Mesin Pencari (robots.txt)')
+                            ->default(true),
+                    ]),
 
-            Section::make('Informasi Kontak Publik')
-                ->description('Hanya masukkan kontak profesional yang diizinkan tampil publik (tanpa alamat rumah atau nomor telepon pribadi).')
-                ->schema([
-                    TextInput::make('public_contact_email')
-                        ->label('Email Kontak Publik')
-                        ->email()
-                        ->maxLength(255),
+                Section::make('Informasi Kontak Publik')
+                    ->description('Hanya masukkan kontak profesional yang diizinkan tampil publik (tanpa alamat rumah atau nomor telepon pribadi).')
+                    ->schema([
+                        TextInput::make('public_contact_email')
+                            ->label('Email Kontak Publik')
+                            ->email()
+                            ->maxLength(255),
 
-                    Textarea::make('public_contact_note')
-                        ->label('Catatan Halaman Kontak')
-                        ->rows(3),
-                ]),
+                        Textarea::make('public_contact_note')
+                            ->label('Catatan Halaman Kontak')
+                            ->rows(3),
+                    ]),
+            ], [
+                'site_name' => ['label' => 'Nama Situs'],
+                'site_tagline' => ['label' => 'Tagline / Deskripsi Singkat'],
+                'meta_description' => ['label' => 'Meta Description Default', 'type' => 'textarea', 'rows' => 3],
+                'footer_text' => ['label' => 'Teks Ringkas Footer', 'type' => 'textarea', 'rows' => 2],
+                'public_contact_note' => ['label' => 'Catatan Halaman Kontak', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 
@@ -96,6 +105,8 @@ class SiteSettingResource extends Resource
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->dateTime('d M Y H:i'),
+
+                TranslatableFields::tableColumn(),
             ])
             ->recordActions([
                 EditAction::make(),

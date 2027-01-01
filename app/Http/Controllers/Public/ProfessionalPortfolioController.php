@@ -18,23 +18,27 @@ class ProfessionalPortfolioController extends Controller
     public function index(): View
     {
         $editorialExperiences = EditorialExperience::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('is_current')
             ->orderByDesc('start_year')
             ->limit(4)
             ->get();
 
         $intellectualProperties = IntellectualProperty::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('grant_date')
             ->limit(4)
             ->get();
 
         $certifications = Certification::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('issue_date')
             ->limit(4)
             ->get();
 
         $awards = Award::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('award_year')
             ->limit(4)
@@ -51,6 +55,7 @@ class ProfessionalPortfolioController extends Controller
     public function editorial(): View
     {
         $editorialExperiences = EditorialExperience::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('is_current')
             ->orderByDesc('start_year')
             ->paginate(12);
@@ -64,6 +69,7 @@ class ProfessionalPortfolioController extends Controller
         $legalStatus = $request->string('legal_status')->toString();
 
         $intellectualProperties = IntellectualProperty::published()
+            ->withTranslationsForLocale()
             ->when($ipType !== '', fn ($q) => $q->where('ip_type', $ipType))
             ->when($legalStatus !== '', fn ($q) => $q->where('legal_status', $legalStatus))
             ->orderByDesc('grant_date')
@@ -88,6 +94,7 @@ class ProfessionalPortfolioController extends Controller
         $recordType = $request->string('record_type')->toString();
 
         $certifications = Certification::published()
+            ->withTranslationsForLocale()
             ->when($recordType !== '', fn ($q) => $q->where('record_type', $recordType))
             ->orderByDesc('issue_date')
             ->paginate(12)
@@ -105,6 +112,7 @@ class ProfessionalPortfolioController extends Controller
     public function awards(): View
     {
         $awards = Award::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('award_year')
             ->orderByDesc('award_date')
             ->paginate(12);

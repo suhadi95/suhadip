@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'skip_to_content' => 'Lewati ke konten utama',
+    'main_navigation' => 'Navigasi utama',
+    'mobile_navigation' => 'Menu navigasi seluler',
+    'mobile_menu_drawer' => 'Navigasi seluler',
+    'breadcrumb' => 'Breadcrumb',
+    'home' => 'Beranda',
+    'profile' => 'Profil',
+    'tridarma' => 'Tridarma',
+    'publications' => 'Publikasi',
+    'more' => 'Lainnya',
+    'professional' => 'Portofolio Profesional',
+    'digital_works' => 'Karya Digital',
+    'articles' => 'Artikel',
+    'cv' => 'CV',
+    'contact' => 'Kontak',
+    'menu' => 'Menu',
+    'close_menu' => 'Tutup menu',
+    'footer_nav_heading' => 'Navigasi',
+    'footer_channels_heading' => 'Profil & Kanal',
+    'footer_view_contact' => 'Lihat informasi kontak',
+    'footer_download_cv' => 'Unduh CV Publik (PDF)',
+    'open_in_new_tab' => 'buka di tab baru',
+    'social_media' => 'Media sosial',
+];

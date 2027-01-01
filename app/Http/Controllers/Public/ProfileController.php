@@ -7,6 +7,7 @@ use App\Models\AcademicPosition;
 use App\Models\Education;
 use App\Models\Experience;
 use App\Models\Expertise;
+use App\Models\SocialMediaAccount;
 use App\Services\PublicSiteContext;
 use Illuminate\View\View;
 
@@ -17,6 +18,7 @@ class ProfileController extends Controller
         $profile = $context->primaryProfile();
 
         $educations = Education::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('start_year')
@@ -24,6 +26,7 @@ class ProfileController extends Controller
             ->get();
 
         $experiences = Experience::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('start_date')
@@ -31,6 +34,7 @@ class ProfileController extends Controller
             ->get();
 
         $positions = AcademicPosition::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('tmt_date')
@@ -38,10 +42,21 @@ class ProfileController extends Controller
             ->get();
 
         $expertises = Expertise::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
+
+        $socialMediaAccounts = SocialMediaAccount::active()
+            ->when(
+                $profile,
+                fn ($q) => $q->where(fn ($sub) => $sub->where('profile_id', $profile->id)->orWhereNull('profile_id')),
+                fn ($q) => $q->whereNull('profile_id'),
+            )
+            ->get()
+            ->filter(fn (SocialMediaAccount $account): bool => $account->safeUrl() !== null)
+            ->values();
 
         return view('public.profile.index', compact(
             'profile',
@@ -49,6 +64,7 @@ class ProfileController extends Controller
             'experiences',
             'positions',
             'expertises',
+            'socialMediaAccounts',
         ));
     }
 
@@ -56,6 +72,7 @@ class ProfileController extends Controller
     {
         $profile = $context->primaryProfile();
         $educations = Education::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('start_year')
@@ -68,6 +85,7 @@ class ProfileController extends Controller
     {
         $profile = $context->primaryProfile();
         $experiences = Experience::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('start_date')
@@ -80,6 +98,7 @@ class ProfileController extends Controller
     {
         $profile = $context->primaryProfile();
         $positions = AcademicPosition::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderByDesc('tmt_date')
@@ -92,6 +111,7 @@ class ProfileController extends Controller
     {
         $profile = $context->primaryProfile();
         $expertises = Expertise::published()
+            ->withTranslationsForLocale()
             ->when($profile, fn ($q) => $q->where('profile_id', $profile->id))
             ->orderBy('sort_order')
             ->orderBy('name')

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\GrantStatus;
 use App\Enums\GrantType;
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\RecordsSlugRedirects;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,7 +16,22 @@ class FundingGrant extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
     use RecordsSlugRedirects;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'title',
+            'funding_agency',
+            'scheme',
+            'role',
+            'outputs',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

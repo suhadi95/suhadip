@@ -1,8 +1,9 @@
 # DESIGN.md — Professional Academic Portfolio
 
-**Versi:** 1.0  
+**Versi:** 2.0  
 **Produk:** Professional Academic Portfolio & CMS  
-**Arah visual:** Corporate Editorial  
+**Arah visual:** Contemporary Academic Editorial  
+**Referensi utama:** `https://dominiklukes.net/`  
 **Bahasa utama UI:** Bahasa Indonesia  
 **Target:** mahasiswa, akademisi, peneliti, institusi, dan masyarakat  
 **Implementasi:** Laravel Blade + Livewire + Tailwind CSS  
@@ -15,7 +16,7 @@ Dokumen ini adalah sumber kebenaran visual untuk seluruh halaman publik. Baca do
 ## 1. Arah dan karakter desain
 
 ### 1.1 Konsep
-Gunakan pendekatan **Corporate Editorial**: ketegasan visual korporat dipadukan dengan hierarki dan keterbacaan website akademik/editorial.
+Gunakan pendekatan **Contemporary Academic Editorial**: karakter website peneliti, akademisi, dan penulis modern yang mengutamakan tipografi, keterbacaan, dan ruang kosong terstruktur di atas permukaan hangat yang tenang.
 
 Website harus terasa:
 - Profesional, kredibel, matang, dan tenang.
@@ -57,56 +58,65 @@ Jangan membuat website tampak seperti:
 
 ## 3. Color system
 
-Gunakan warna berikut sebagai token awal. Seluruh pemakaian warna harus melalui token/konfigurasi tema, bukan nilai acak yang tersebar di komponen.
+Gunakan warna berikut sebagai token resmi melalui CSS variables (`:root` untuk Light dan `[data-theme="dark"]` untuk Dark). Seluruh pemakaian warna harus melalui token/konfigurasi tema, bukan nilai acak yang tersebar di komponen.
 
-### 3.1 Brand palette
+### 3.1 Light Mode Palette (Default Warm Paper)
 | Token | Hex | Peran |
 |---|---|---|
-| `brand-950` | `#12243A` | Navy utama, header/footer, judul kuat |
-| `brand-900` | `#18324F` | Area brand gelap |
-| `brand-800` | `#244B70` | Link/elemen brand |
-| `brand-700` | `#2F628D` | Tombol utama dan aksen interaktif |
-| `brand-100` | `#E8EFF5` | Latar brand lembut |
-| `accent-700` | `#8A6A32` | Aksen emas tua |
-| `accent-500` | `#B08C4F` | Aksen emas muted |
-| `accent-100` | `#F4EFE5` | Latar aksen sangat lembut |
+| `canvas` | `#FAF8F3` | Latar utama halaman (*warm paper*) |
+| `surface` | `#FFFFFF` | Permukaan panel fokus, kartu Karya Digital, input form |
+| `surface-soft` | `#F3EFE6` | Soft warm neutral untuk footer dan panel sekunder |
+| `ink` / `brand-950` | `#1F242B` | Teks heading (`h1-h4`) dan teks penekanan |
+| `body` | `#2E343D` | Teks paragraf utama |
+| `muted` | `#5C626B` | Metadata sekunder dan label form |
+| `line` | `#DED8CC` | Border tipis `1px` dan divider editorial |
+| `brand-700` | `#3E5FBA` | Primary Blue untuk tombol utama, focus ring, dan aksen interaktif |
+| `brand-800` | `#2E4CA3` | Link editorial (hover ke `#111832` Dark Navy) |
+| `brand-900` / `brand-950` | `#111832` | Dark Navy untuk hover tombol utama dan teks highlight aktif |
+| `brand-100` | `#E9ECF6` | Active Highlight biru lembut untuk navigasi aktif & hover sekunder |
+| `accent-700` | `#8A6A3B` | Aksen sekunder hangat (ochre) untuk afiliasi/eyebrow |
+| `accent-100` | `#F5F0E5` | Latar sorotan editorial hangat |
 
-### 3.2 Neutral palette
+### 3.2 Dark Mode Palette (Editorial Warm Slate)
 | Token | Hex | Peran |
 |---|---|---|
-| `ink` | `#1D2939` | Teks utama |
-| `body` | `#344054` | Teks paragraf |
-| `muted` | `#667085` | Metadata dan teks sekunder |
-| `line` | `#D9E0E7` | Border dan divider |
-| `surface` | `#FFFFFF` | Permukaan kartu/konten |
-| `canvas` | `#F6F8FA` | Latar halaman |
-| `surface-soft` | `#EEF2F5` | Panel lembut |
+| `canvas` | `#15181E` | Latar utama gelap (*warm slate charcoal*) |
+| `surface` | `#1C2028` | Permukaan kartu dan input form |
+| `surface-soft` | `#232832` | Footer dan panel sekunder |
+| `ink` | `#F2EFE9` | Teks heading (*warm off-white*) |
+| `body` | `#D8D5CE` | Teks paragraf utama |
+| `muted` | `#A4AAB4` | Metadata sekunder dan label form |
+| `line` | `#313744` | Border tipis `1px` dan divider |
+| `brand-700` | `#4E73D1` | Primary Blue dark mode untuk tombol utama (hover `#3958AE`) |
+| `brand-800` | `#8FA8EA` | Link editorial dan teks aksen biru (hover `#B8C8F5`) |
+| `brand-900` / `brand-950` | `#EEF1FA` | Teks kontras tinggi pada highlight aktif |
+| `brand-100` | `#232B45` | Active Highlight gelap untuk navigasi aktif & hover sekunder |
+| `accent-700` | `#D4AF7A` | Aksen ochre hangat untuk dark mode |
+| `accent-100` | `#2B251B` | Latar sorotan hangat untuk dark mode |
 
 ### 3.3 Status colors
-Gunakan hanya untuk status yang bermakna:
-- Success: `#237A57`
-- Warning: `#A66A16`
-- Danger: `#B54745`
-- Info: `#2F628D`
-- Neutral: `#667085`
+Gunakan hanya untuk status yang bermakna (memenuhi WCAG AA pada Light dan Dark):
+- Success: `#1E6B4B` (Light) / `#6FD1A3` (Dark)
+- Warning: `#8F570D` (Light) / `#E6B366` (Dark)
+- Danger: `#9E2F2D` (Light) / `#F08E8C` (Dark)
+- Neutral: `#4D545E` (Light) / `#B8BEC8` (Dark)
 
 Jangan memakai warna status sebagai dekorasi. Pastikan setiap status tetap memiliki label teks; jangan mengandalkan warna saja.
 
-### 3.4 Aturan penggunaan warna
-- Navy untuk identitas, navigasi, judul penting, dan footer.
-- Biru untuk link dan tindakan utama.
-- Emas muted hanya sebagai aksen kecil: garis, label eyebrow, atau detail visual.
-- Putih dan neutral menjadi permukaan dominan.
-- Hindari gradient sebagai latar utama. Gradient hanya boleh dipakai bila ada alasan visual yang spesifik dan tidak mengurangi keterbacaan.
-- Jangan menggunakan banyak warna aksen dalam satu viewport.
+### 3.4 Aturan penggunaan warna & Theme Switcher
+- Warm paper (`#FAF8F3`) dan dark slate (`#15181E`) menjadi kanvas dominan.
+- Muted blue (`#355C7D` / `#8BB6DC`) untuk link dan tindakan utama.
+- Emas/ochre muted hanya sebagai aksen kecil.
+- Hindari gradient sebagai latar utama.
+- Theme switcher di sisi kanan header menyediakan 3 pilihan: **System** (default, mengikuti `prefers-color-scheme`), **Light**, dan **Dark**, disimpan di `localStorage` dan diterapkan sebelum render pertama untuk mencegah flash tema.
 
 ---
 
 ## 4. Typography
 
 ### 4.1 Font
-- Heading: **Manrope** (fallback: `Arial`, sans-serif).
-- Body/UI: **Inter** (fallback: `Arial`, sans-serif).
+- Heading, Page Title, Judul Publikasi, Judul Artikel, & Teks Editorial: **Newsreader** (fallback: `Georgia`, serif).
+- Body UI, Navigasi, Tombol, Form, Metadata, Label, Badge, & Tabel: **Source Sans 3** (fallback: `system-ui`, `-apple-system`, sans-serif).
 - Bila font eksternal tidak dapat dimuat atau hosting membatasi koneksi, gunakan fallback tanpa layout shift yang berarti.
 - Hindari lebih dari dua keluarga font.
 

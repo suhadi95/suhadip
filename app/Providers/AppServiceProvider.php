@@ -29,6 +29,7 @@ use App\Models\ServiceMember;
 use App\Models\SiteSetting;
 use App\Models\SlugRedirect;
 use App\Models\SocialLink;
+use App\Models\SocialMediaAccount;
 use App\Models\Tag;
 use App\Models\TeachingActivity;
 use App\Models\User;
@@ -36,6 +37,7 @@ use App\Policies\AdminResourcePolicy;
 use App\Policies\UserPolicy;
 use App\Services\PublicSiteContext;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -54,6 +56,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        URL::defaults(['locale' => config('localization.default_locale', 'id')]);
+
         View::composer(['components.layouts.public', 'components.public.*', 'public.*'], function ($view): void {
             $view->with('siteContext', app(PublicSiteContext::class));
         });
@@ -88,6 +92,7 @@ class AppServiceProvider extends ServiceProvider
             Media::class,
             SiteSetting::class,
             SocialLink::class,
+            SocialMediaAccount::class,
             SlugRedirect::class,
         ] as $modelClass) {
             Gate::policy($modelClass, AdminResourcePolicy::class);

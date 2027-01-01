@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum IpType: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case Copyright = 'copyright';
     case Patent = 'patent';
     case SimplePatent = 'simple_patent';
@@ -15,7 +18,7 @@ enum IpType: string implements HasColor, HasLabel
     case TradeSecret = 'trade_secret';
     case Other = 'other';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::Copyright => 'Hak Cipta',

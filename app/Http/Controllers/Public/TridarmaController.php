@@ -27,18 +27,21 @@ class TridarmaController extends Controller
         ];
 
         $latestResearches = Research::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('start_year')
             ->limit(3)
             ->get();
 
         $latestServices = CommunityService::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('start_year')
             ->limit(3)
             ->get();
 
         $latestGrants = FundingGrant::published()
+            ->withTranslationsForLocale()
             ->orderByDesc('featured')
             ->orderByDesc('award_year')
             ->limit(3)
@@ -55,11 +58,13 @@ class TridarmaController extends Controller
     public function teaching(): View
     {
         $courses = Course::published()
+            ->withTranslationsForLocale()
             ->orderBy('name')
             ->get();
 
         $activities = TeachingActivity::published()
-            ->with('course')
+            ->withTranslationsForLocale()
+            ->with(['course' => fn ($q) => $q->withTranslationsForLocale()])
             ->orderByDesc('academic_year')
             ->orderBy('course_title')
             ->paginate(12);
@@ -70,6 +75,7 @@ class TridarmaController extends Controller
     public function researchIndex(): View
     {
         $researches = Research::published()
+            ->withTranslationsForLocale()
             ->withCount('members')
             ->orderByDesc('start_year')
             ->orderByDesc('published_at')
@@ -81,10 +87,11 @@ class TridarmaController extends Controller
     public function researchShow(string $slug): View
     {
         $research = Research::published()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
             ->with([
                 'members',
-                'fundingGrants' => fn ($q) => $q->published()->orderByDesc('award_year'),
+                'fundingGrants' => fn ($q) => $q->published()->withTranslationsForLocale()->orderByDesc('award_year'),
             ])
             ->firstOrFail();
 
@@ -94,6 +101,7 @@ class TridarmaController extends Controller
     public function serviceIndex(): View
     {
         $services = CommunityService::published()
+            ->withTranslationsForLocale()
             ->withCount('members')
             ->orderByDesc('start_year')
             ->orderByDesc('published_at')
@@ -105,10 +113,11 @@ class TridarmaController extends Controller
     public function serviceShow(string $slug): View
     {
         $service = CommunityService::published()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
             ->with([
                 'members',
-                'fundingGrants' => fn ($q) => $q->published()->orderByDesc('award_year'),
+                'fundingGrants' => fn ($q) => $q->published()->withTranslationsForLocale()->orderByDesc('award_year'),
             ])
             ->firstOrFail();
 
@@ -123,6 +132,7 @@ class TridarmaController extends Controller
         $grantStatus = $request->string('grant_status')->toString();
 
         $grants = FundingGrant::published()
+            ->withTranslationsForLocale()
             ->when($grantType !== '', fn ($q) => $q->where('grant_type', $grantType))
             ->when($year !== null, fn ($q) => $q->where('award_year', $year))
             ->when($agency !== '', fn ($q) => $q->where('funding_agency', 'like', "%{$agency}%"))
@@ -156,10 +166,11 @@ class TridarmaController extends Controller
     public function grantShow(string $slug): View
     {
         $grant = FundingGrant::published()
+            ->withTranslationsForLocale()
             ->where('slug', $slug)
             ->with([
-                'research' => fn ($q) => $q->published(),
-                'communityService' => fn ($q) => $q->published(),
+                'research' => fn ($q) => $q->published()->withTranslationsForLocale(),
+                'communityService' => fn ($q) => $q->published()->withTranslationsForLocale(),
             ])
             ->firstOrFail();
 

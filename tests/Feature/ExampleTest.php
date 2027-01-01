@@ -14,8 +14,8 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
-        $response = $this->get('/');
-
-        $response->assertStatus(200);
+        $this->get('/')->assertRedirect('/id')->assertStatus(301);
+        $this->get('/id')->assertStatus(200);
+        $this->get('/en')->assertStatus(200);
     }
 }

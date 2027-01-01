@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CategoryResource\Pages;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Category;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -40,34 +41,39 @@ class CategoryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Kategori')
-                ->columns(2)
-                ->schema([
-                    TextInput::make('name')
-                        ->label('Nama Kategori')
-                        ->required()
-                        ->maxLength(255)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (?string $state, Set $set, ?Category $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Kategori')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('name')
+                            ->label('Nama Kategori')
+                            ->required()
+                            ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn (?string $state, Set $set, ?Category $record) => $record === null ? $set('slug', Str::slug((string) $state)) : null),
 
-                    TextInput::make('slug')
-                        ->label('Slug')
-                        ->required()
-                        ->maxLength(255)
-                        ->unique(ignoreRecord: true)
-                        ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
+                        TextInput::make('slug')
+                            ->label('Slug')
+                            ->required()
+                            ->maxLength(255)
+                            ->unique(ignoreRecord: true)
+                            ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/'),
 
-                    TextInput::make('sort_order')
-                        ->label('Urutan')
-                        ->numeric()
-                        ->default(0)
-                        ->minValue(0),
+                        TextInput::make('sort_order')
+                            ->label('Urutan')
+                            ->numeric()
+                            ->default(0)
+                            ->minValue(0),
 
-                    Textarea::make('description')
-                        ->label('Deskripsi (Opsional)')
-                        ->rows(3)
-                        ->columnSpanFull(),
-                ]),
+                        Textarea::make('description')
+                            ->label('Deskripsi (Opsional)')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                    ]),
+            ], [
+                'name' => ['label' => 'Nama Kategori'],
+                'description' => ['label' => 'Deskripsi', 'type' => 'textarea', 'rows' => 3],
+            ]),
         ]);
     }
 
@@ -88,6 +94,11 @@ class CategoryResource extends Resource
                     ->label('Artikel')
                     ->counts('articles')
                     ->sortable(),
+
+                TranslatableFields::tableColumn(),
+            ])
+            ->filters([
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

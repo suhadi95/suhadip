@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ExperienceResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\Experience;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -43,7 +44,8 @@ class ExperienceResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Detail Pengalaman')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Detail Pengalaman')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -107,6 +109,12 @@ class ExperienceResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Jabatan / Peran'],
+            'organization' => ['label' => 'Institusi / Organisasi'],
+            'location' => ['label' => 'Lokasi'],
+            'description' => ['label' => 'Deskripsi Tugas & Kontribusi', 'type' => 'textarea', 'rows' => 4],
+        ]),
         ]);
     }
 
@@ -135,9 +143,11 @@ class ExperienceResource extends Resource
                     ->sortable(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

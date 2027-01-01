@@ -6,6 +6,7 @@ use App\Enums\IpLegalStatus;
 use App\Enums\IpType;
 use App\Filament\Resources\IntellectualPropertyResource\Pages;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\IntellectualProperty;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -49,7 +50,8 @@ class IntellectualPropertyResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Data HKI & Status Hukum')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Data HKI & Status Hukum')
                 ->description('Status hukum wajib mengikuti proses resmi dan jenis HKI yang sebenarnya.')
                 ->columns(2)
                 ->schema([
@@ -152,6 +154,10 @@ class IntellectualPropertyResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Judul Karya / Invensi'],
+            'contribution' => ['label' => 'Ringkasan Karya / Kontribusi', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -185,6 +191,7 @@ class IntellectualPropertyResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 SelectFilter::make('ip_type')
@@ -194,6 +201,7 @@ class IntellectualPropertyResource extends Resource
                     ->label('Status Hukum')
                     ->options(IpLegalStatus::class),
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

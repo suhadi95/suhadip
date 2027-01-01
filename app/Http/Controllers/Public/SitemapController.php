@@ -18,11 +18,14 @@ class SitemapController extends Controller
     public function __invoke(): Response
     {
         $xml = Cache::remember('public.sitemap.xml', now()->addHours(6), function (): string {
+            $locales = config('localization.supported_locales', ['id', 'en']);
+            $defaultLocale = config('localization.default_locale', 'id');
             $urls = [];
 
-            foreach ([
+            $staticRoutes = [
                 'home',
                 'profile.index',
+                'cv.show',
                 'profile.educations',
                 'profile.experiences',
                 'profile.positions',
@@ -41,11 +44,17 @@ class SitemapController extends Controller
                 'digital-works.index',
                 'articles.index',
                 'contact.index',
-            ] as $routeName) {
-                $urls[] = [
-                    'loc' => route($routeName),
-                    'lastmod' => null,
-                ];
+            ];
+
+            foreach ($staticRoutes as $routeName) {
+                $alternates = $this->buildAlternates($routeName, [], $locales, $defaultLocale);
+                foreach ($locales as $locale) {
+                    $urls[] = [
+                        'loc' => $alternates[$locale],
+                        'lastmod' => null,
+                        'alternates' => $alternates,
+                    ];
+                }
             }
 
             $dynamicSets = [
@@ -59,10 +68,17 @@ class SitemapController extends Controller
 
             foreach ($dynamicSets as [$records, $routeName]) {
                 foreach ($records as $record) {
-                    $urls[] = [
-                        'loc' => route($routeName, $record->slug),
-                        'lastmod' => $record->updated_at instanceof Carbon ? $record->updated_at->toAtomString() : null,
-                    ];
+                    $params = ['slug' => $record->slug];
+                    $lastmod = $record->updated_at instanceof Carbon ? $record->updated_at->toAtomString() : null;
+                    $alternates = $this->buildAlternates($routeName, $params, $locales, $defaultLocale);
+
+                    foreach ($locales as $locale) {
+                        $urls[] = [
+                            'loc' => $alternates[$locale],
+                            'lastmod' => $lastmod,
+                            'alternates' => $alternates,
+                        ];
+                    }
                 }
             }
 
@@ -75,19 +91,41 @@ class SitemapController extends Controller
     }
 
     /**
-     * @param  array<int, array{loc: string, lastmod: ?string}>  $urls
+     * @param  array<string, mixed>  $params
+     * @param  array<int, string>  $locales
+     * @return array<string, string>
+     */
+    protected function buildAlternates(string $routeName, array $params, array $locales, string $defaultLocale): array
+    {
+        $alternates = [];
+
+        foreach ($locales as $locale) {
+            $alternates[$locale] = route($routeName, array_merge(['locale' => $locale], $params));
+        }
+
+        $alternates['x-default'] = $alternates[$defaultLocale] ?? reset($alternates);
+
+        return $alternates;
+    }
+
+    /**
+     * @param  array<int, array{loc: string, lastmod: ?string, alternates: array<string, string>}>  $urls
      */
     protected function renderXml(array $urls): string
     {
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
         ];
 
         foreach ($urls as $item) {
             $loc = htmlspecialchars($item['loc'], ENT_XML1 | ENT_COMPAT, 'UTF-8');
             $lines[] = '  <url>';
             $lines[] = "    <loc>{$loc}</loc>";
+            foreach ($item['alternates'] as $hreflang => $href) {
+                $safeHref = htmlspecialchars($href, ENT_XML1 | ENT_COMPAT, 'UTF-8');
+                $lines[] = "    <xhtml:link rel=\"alternate\" hreflang=\"{$hreflang}\" href=\"{$safeHref}\" />";
+            }
             if (filled($item['lastmod'])) {
                 $lastmod = htmlspecialchars($item['lastmod'], ENT_XML1 | ENT_COMPAT, 'UTF-8');
                 $lines[] = "    <lastmod>{$lastmod}</lastmod>";

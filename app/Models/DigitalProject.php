@@ -8,6 +8,7 @@ use App\Enums\DevelopmentStatus;
 use App\Enums\DigitalProjectType;
 use App\Enums\PortfolioVisibility;
 use App\Models\Concerns\HasPublicationStatus;
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\RecordsSlugRedirects;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,22 @@ class DigitalProject extends Model
 {
     use HasFactory;
     use HasPublicationStatus;
+    use HasTranslations;
     use RecordsSlugRedirects;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function translatableFields(): array
+    {
+        return [
+            'title',
+            'summary',
+            'description',
+            'role',
+            'team_description',
+        ];
+    }
 
     protected $fillable = [
         'profile_id',

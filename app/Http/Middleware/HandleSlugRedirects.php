@@ -17,18 +17,28 @@ class HandleSlugRedirects
             return $next($request);
         }
 
-        $path = '/'.ltrim($request->path(), '/');
+        $rawPath = '/'.ltrim($request->path(), '/');
 
-        if ($path === '/' || str_starts_with($path, '/admin') || str_starts_with($path, '/livewire')) {
+        if ($rawPath === '/' || str_starts_with($rawPath, '/admin') || str_starts_with($rawPath, '/livewire')) {
             return $next($request);
+        }
+
+        $supported = config('localization.supported_locales', ['id', 'en']);
+        $defaultLocale = config('localization.default_locale', 'id');
+        $targetLocale = $defaultLocale;
+        $lookupPath = $rawPath;
+
+        if (preg_match('#^/('.implode('|', $supported).')(/.*)?$#', $rawPath, $matches) === 1) {
+            $targetLocale = $matches[1];
+            $lookupPath = $matches[2] ?? '/';
         }
 
         $redirect = SlugRedirect::query()
             ->with('redirectable')
-            ->where('old_path', $path)
+            ->whereIn('old_path', array_values(array_unique([$rawPath, $lookupPath])))
             ->first();
 
-        if (! $redirect || $redirect->new_path === $path) {
+        if (! $redirect || $redirect->new_path === $lookupPath) {
             return $next($request);
         }
 
@@ -42,6 +52,11 @@ class HandleSlugRedirects
             return $next($request);
         }
 
-        return redirect()->to($redirect->new_path, $redirect->status_code ?: 301);
+        $newPath = $redirect->new_path;
+        if (! preg_match('#^/('.implode('|', $supported).')(/|$)#', $newPath)) {
+            $newPath = '/'.$targetLocale.$newPath;
+        }
+
+        return redirect()->to($newPath, $redirect->status_code ?: 301);
     }
 }

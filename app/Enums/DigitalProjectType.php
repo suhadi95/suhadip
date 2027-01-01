@@ -2,11 +2,14 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\HasLocalizedLabel;
 use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasLabel;
 
 enum DigitalProjectType: string implements HasColor, HasLabel
 {
+    use HasLocalizedLabel;
+
     case WebApp = 'web_app';
     case MobileApp = 'mobile_app';
     case DesktopApp = 'desktop_app';
@@ -16,7 +19,7 @@ enum DigitalProjectType: string implements HasColor, HasLabel
     case Prototype = 'prototype';
     case Other = 'other';
 
-    public function getLabel(): string
+    public function fallbackLabel(): string
     {
         return match ($this) {
             self::WebApp => 'Aplikasi Web',

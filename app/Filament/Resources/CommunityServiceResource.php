@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\CommunityServiceResource\Pages;
 use App\Filament\Resources\CommunityServiceResource\RelationManagers\MembersRelationManager;
 use App\Filament\Support\PublicationStatusSchema;
+use App\Filament\Support\TranslatableFields;
 use App\Models\CommunityService;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -48,7 +49,8 @@ class CommunityServiceResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Informasi Pengabdian kepada Masyarakat')
+            TranslatableFields::wrapInLanguageTabs([
+                Section::make('Informasi Pengabdian kepada Masyarakat')
                 ->columns(2)
                 ->schema([
                     Select::make('profile_id')
@@ -152,6 +154,18 @@ class CommunityServiceResource extends Resource
                 ]),
 
             PublicationStatusSchema::formSection(),
+        ], [
+            'title' => ['label' => 'Judul Kegiatan'],
+            'service_type' => ['label' => 'Jenis Pengabdian'],
+            'scheme' => ['label' => 'Skema'],
+            'role' => ['label' => 'Peran'],
+            'partner' => ['label' => 'Mitra Pengabdian'],
+            'location' => ['label' => 'Lokasi Kegiatan'],
+            'funding_source' => ['label' => 'Sumber Dana Publik'],
+            'summary' => ['label' => 'Ringkasan', 'type' => 'textarea', 'rows' => 3],
+            'description' => ['label' => 'Uraian Kegiatan', 'type' => 'rich_editor'],
+            'outputs' => ['label' => 'Luaran Kegiatan', 'type' => 'textarea', 'rows' => 3],
+        ]),
         ]);
     }
 
@@ -184,9 +198,11 @@ class CommunityServiceResource extends Resource
                     ->boolean(),
 
                 PublicationStatusSchema::statusColumn(),
+                TranslatableFields::tableColumn(),
             ])
             ->filters([
                 PublicationStatusSchema::statusFilter(),
+                TranslatableFields::tableFilter(),
             ])
             ->recordActions([
                 EditAction::make(),

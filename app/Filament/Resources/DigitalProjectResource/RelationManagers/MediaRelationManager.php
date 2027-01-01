@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DigitalProjectResource\RelationManagers;
 
+use App\Filament\Support\TranslatableFields;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
@@ -28,43 +29,49 @@ class MediaRelationManager extends RelationManager
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Select::make('media_type')
-                ->label('Jenis Media')
-                ->options([
-                    'screenshot' => 'Screenshot Aplikasi',
-                    'diagram' => 'Diagram / Arsitektur',
-                    'other' => 'Lainnya',
-                ])
-                ->default('screenshot')
-                ->required(),
+            TranslatableFields::wrapInLanguageTabs([
+                Select::make('media_type')
+                    ->label('Jenis Media')
+                    ->options([
+                        'screenshot' => 'Screenshot Aplikasi',
+                        'diagram' => 'Diagram / Arsitektur',
+                        'other' => 'Lainnya',
+                    ])
+                    ->default('screenshot')
+                    ->required(),
 
-            TextInput::make('title')
-                ->label('Judul (Opsional)')
-                ->maxLength(255),
+                TextInput::make('title')
+                    ->label('Judul (Opsional)')
+                    ->maxLength(255),
 
-            TextInput::make('alt_text')
-                ->label('Teks Alternatif (Alt Text)')
-                ->required()
-                ->maxLength(255),
+                TextInput::make('alt_text')
+                    ->label('Teks Alternatif (Alt Text)')
+                    ->required()
+                    ->maxLength(255),
 
-            TextInput::make('caption')
-                ->label('Keterangan (Opsional)')
-                ->maxLength(255),
+                TextInput::make('caption')
+                    ->label('Keterangan (Opsional)')
+                    ->maxLength(255),
 
-            FileUpload::make('file_path')
-                ->label('Gambar')
-                ->disk('public')
-                ->directory('digital-projects/gallery')
-                ->image()
-                ->required()
-                ->maxSize(4096)
-                ->columnSpanFull(),
+                FileUpload::make('file_path')
+                    ->label('Gambar')
+                    ->disk('public')
+                    ->directory('digital-projects/gallery')
+                    ->image()
+                    ->required()
+                    ->maxSize(4096)
+                    ->columnSpanFull(),
 
-            TextInput::make('sort_order')
-                ->label('Urutan')
-                ->numeric()
-                ->default(0)
-                ->minValue(0),
+                TextInput::make('sort_order')
+                    ->label('Urutan')
+                    ->numeric()
+                    ->default(0)
+                    ->minValue(0),
+            ], [
+                'title' => ['label' => 'Judul'],
+                'alt_text' => ['label' => 'Teks Alternatif (Alt Text)'],
+                'caption' => ['label' => 'Keterangan'],
+            ]),
         ]);
     }
 
@@ -89,12 +96,29 @@ class MediaRelationManager extends RelationManager
                 TextColumn::make('sort_order')
                     ->label('Urutan')
                     ->sortable(),
+
+                TranslatableFields::tableColumn(),
             ])
             ->headerActions([
-                CreateAction::make(),
+                CreateAction::make()
+                    ->after(function ($record, $livewire): void {
+                        $state = $livewire->mountedActions[0]['data'] ?? null;
+                        if ($record && is_array($state)) {
+                            TranslatableFields::persistEnglishTranslations($record, $state);
+                        }
+                    }),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()
+                    ->mutateRecordDataUsing(function (array $data, $record): array {
+                        return array_merge($data, TranslatableFields::loadEnglishFormState($record));
+                    })
+                    ->after(function ($record, $livewire): void {
+                        $state = $livewire->mountedActions[0]['data'] ?? null;
+                        if ($record && is_array($state)) {
+                            TranslatableFields::persistEnglishTranslations($record, $state);
+                        }
+                    }),
                 DeleteAction::make(),
             ])
             ->toolbarActions([
