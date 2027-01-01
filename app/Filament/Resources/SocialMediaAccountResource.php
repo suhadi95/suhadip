@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\SocialMediaPlatform;
 use App\Filament\Resources\SocialMediaAccountResource\Pages;
-use App\Models\Profile;
+use App\Filament\Support\ProfileSelect;
 use App\Models\SocialMediaAccount;
 use App\Support\SafeUrl;
 use BackedEnum;
@@ -50,14 +50,10 @@ class SocialMediaAccountResource extends Resource
                 ->description('Kelola akun media sosial pribadi yang terpisah dari tautan platform akademik (Google Scholar, ORCID, SINTA, Scopus).')
                 ->columns(2)
                 ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil (Opsional)')
-                        ->relationship('profile', 'full_name')
-                        ->default(fn () => Profile::query()->orderByDesc('is_primary')->value('id'))
-                        ->searchable()
-                        ->preload()
-                        ->nullable()
-                        ->helperText('Pilih profil akademik terkait atau kosongkan jika berlaku umum.'),
+                    ProfileSelect::make(
+                        required: false,
+                        helperText: 'Pilih profil akademik terkait atau kosongkan jika berlaku umum.',
+                    ),
 
                     Select::make('platform')
                         ->label('Platform')

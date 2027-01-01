@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\MediaResource\Pages;
+use App\Filament\Support\ProfileSelect;
 use App\Models\Media;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -46,12 +47,7 @@ class MediaResource extends Resource
             Section::make('Detail Berkas Media')
                 ->columns(2)
                 ->schema([
-                    Select::make('profile_id')
-                        ->label('Profil (Opsional)')
-                        ->relationship('profile', 'full_name')
-                        ->searchable()
-                        ->preload()
-                        ->nullable(),
+                    ProfileSelect::make(required: false),
 
                     TextInput::make('title')
                         ->label('Judul Berkas')

@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ResearchResource\Pages;
 use App\Filament\Resources\ResearchResource\RelationManagers\MembersRelationManager;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Research;
@@ -15,7 +16,6 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -53,12 +53,7 @@ class ResearchResource extends Resource
                 Section::make('Informasi Penelitian')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         TextInput::make('role')
                             ->label('Peran')

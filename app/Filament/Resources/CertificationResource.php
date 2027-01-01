@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\CertificationRecordType;
 use App\Filament\Resources\CertificationResource\Pages;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Certification;
@@ -52,12 +53,7 @@ class CertificationResource extends Resource
                 Section::make('Detail Sertifikasi / Pengembangan Profesional')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('record_type')
                             ->label('Jenis Catatan')

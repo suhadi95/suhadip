@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SocialLinkResource\Pages;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\TranslatableFields;
 use App\Models\SocialLink;
 use BackedEnum;
@@ -45,12 +46,7 @@ class SocialLinkResource extends Resource
                 Section::make('Tautan Profil Akademik & Kanal Profesional')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil (Opsional)')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->nullable(),
+                        ProfileSelect::make(required: false),
 
                         Select::make('platform')
                             ->label('Platform')

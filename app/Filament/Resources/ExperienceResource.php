@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ExperienceResource\Pages;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Experience;
@@ -49,12 +50,7 @@ class ExperienceResource extends Resource
                 Section::make('Detail Pengalaman')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('experience_type')
                             ->label('Kategori Pengalaman')

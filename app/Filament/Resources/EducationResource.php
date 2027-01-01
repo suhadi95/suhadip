@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\EducationResource\Pages;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Education;
@@ -47,12 +48,7 @@ class EducationResource extends Resource
                 Section::make('Riwayat Pendidikan')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('degree_level')
                             ->label('Jenjang')

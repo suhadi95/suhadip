@@ -11,6 +11,7 @@ use App\Filament\Resources\DigitalProjectResource\Pages;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MediaRelationManager;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MembersRelationManager;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\DigitalProject;
@@ -61,12 +62,7 @@ class DigitalProjectResource extends Resource
                 Section::make('Identitas Karya Digital')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('project_type')
                             ->label('Jenis Aplikasi / Karya')

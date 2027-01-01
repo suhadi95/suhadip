@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\EditorialRole;
 use App\Filament\Resources\EditorialExperienceResource\Pages;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\EditorialExperience;
@@ -53,12 +54,7 @@ class EditorialExperienceResource extends Resource
                     ->description('Jangan menyimpan naskah manuskrip atau isi peer-review yang bersifat rahasia.')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('role')
                             ->label('Peran Editorial')

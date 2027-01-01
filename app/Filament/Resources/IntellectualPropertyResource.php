@@ -6,6 +6,7 @@ use App\Enums\IpLegalStatus;
 use App\Enums\IpType;
 use App\Filament\Resources\IntellectualPropertyResource\Pages;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\IntellectualProperty;
@@ -55,12 +56,7 @@ class IntellectualPropertyResource extends Resource
                     ->description('Status hukum wajib mengikuti proses resmi dan jenis HKI yang sebenarnya.')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('ip_type')
                             ->label('Jenis HKI')

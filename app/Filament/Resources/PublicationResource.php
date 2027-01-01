@@ -6,6 +6,7 @@ use App\Enums\PublicationType;
 use App\Filament\Resources\PublicationResource\Pages;
 use App\Filament\Resources\PublicationResource\RelationManagers\AuthorsRelationManager;
 use App\Filament\Support\FeaturedSchema;
+use App\Filament\Support\ProfileSelect;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Publication;
@@ -53,12 +54,7 @@ class PublicationResource extends Resource
                 Section::make('Metadata Bibliografis')
                     ->columns(2)
                     ->schema([
-                        Select::make('profile_id')
-                            ->label('Profil')
-                            ->relationship('profile', 'full_name')
-                            ->searchable()
-                            ->preload()
-                            ->required(),
+                        ProfileSelect::make(),
 
                         Select::make('publication_type')
                             ->label('Jenis Publikasi')
