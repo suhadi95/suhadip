@@ -16,7 +16,9 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -34,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('Academic Portfolio CMS')
             ->font('Inter')
+            ->darkMode()
             ->login()
             ->registration(null)
             ->passwordReset(null)
@@ -61,6 +64,10 @@ class AdminPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
                     ->sort(99),
             ])
+            ->renderHook(
+                PanelsRenderHook::GLOBAL_SEARCH_AFTER,
+                fn (): View => view('filament.components.topbar-theme-switcher'),
+            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([

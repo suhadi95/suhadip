@@ -62,6 +62,19 @@ class AdminAuthTest extends TestCase
             ->assertSee('Lihat Situs Publik');
     }
 
+    public function test_admin_panel_renders_topbar_theme_switcher(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('data-admin-theme-switcher', false)
+            ->assertSee('data-theme-option="light"', false)
+            ->assertSee('data-theme-option="dark"', false)
+            ->assertSee('data-theme-option="system"', false);
+    }
+
     public function test_admin_can_logout_and_cannot_access_admin_afterwards(): void
     {
         $admin = User::factory()->admin()->create();
