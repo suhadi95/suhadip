@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ExperienceResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Experience;
@@ -108,6 +109,7 @@ class ExperienceResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Jabatan / Peran'],
@@ -142,10 +144,12 @@ class ExperienceResource extends Resource
                     ->date('M Y')
                     ->sortable(),
 
+                ...FeaturedSchema::columns(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
             ->filters([
+                ...FeaturedSchema::filters(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -155,6 +159,7 @@ class ExperienceResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: false, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

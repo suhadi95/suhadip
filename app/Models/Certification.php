@@ -39,6 +39,7 @@ class Certification extends Model
         'does_not_expire',
         'description',
         'private_certificate_path',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -50,6 +51,7 @@ class Certification extends Model
             'issue_date' => 'date',
             'expiry_date' => 'date',
             'does_not_expire' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

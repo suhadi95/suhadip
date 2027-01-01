@@ -39,6 +39,7 @@ class Award extends Model
         'evidence_url',
         'private_evidence_path',
         'featured',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -49,6 +50,7 @@ class Award extends Model
             'award_year' => 'integer',
             'award_date' => 'date',
             'featured' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

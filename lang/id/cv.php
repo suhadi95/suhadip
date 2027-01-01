@@ -2,7 +2,17 @@
 
 return [
     'title' => 'Curriculum Vitae',
+    'brief_title' => 'Curriculum Vitae (Ringkas)',
     'subtitle' => 'Ringkasan akademik dan profesional dalam format dokumen A4 siap cetak atau simpan sebagai PDF.',
+    'brief_subtitle' => 'Ringkasan akademik terkurasi dalam format dokumen A4 siap cetak atau simpan sebagai PDF.',
+    'brief_badge' => 'Curriculum Vitae Ringkas',
+    'brief_footer_note' => 'Dokumen ini merupakan ringkasan terkurasi. Rekam jejak lengkap tersedia pada halaman CV Lengkap dan portofolio daring.',
+    'view_full_cv_link' => 'Lihat CV Lengkap',
+    'modes' => [
+        'switcher_label' => 'Pilih mode tampilan CV',
+        'brief' => 'CV Ringkas',
+        'full' => 'CV Lengkap',
+    ],
     'default_description' => 'Curriculum Vitae akademik dan profesional.',
     'document_aria_label' => 'Dokumen Curriculum Vitae',
     'print_button' => 'Cetak / Simpan PDF',

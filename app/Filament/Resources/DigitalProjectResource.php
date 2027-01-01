@@ -10,6 +10,7 @@ use App\Enums\PortfolioVisibility;
 use App\Filament\Resources\DigitalProjectResource\Pages;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MediaRelationManager;
 use App\Filament\Resources\DigitalProjectResource\RelationManagers\MembersRelationManager;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\DigitalProject;
@@ -151,9 +152,6 @@ class DigitalProjectResource extends Resource
                         ->directory('digital-projects/featured')
                         ->image()
                         ->maxSize(4096),
-
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Karya Pilihan'),
                 ]),
 
             Section::make('Status Visibilitas, Deployment & Akses')
@@ -209,6 +207,7 @@ class DigitalProjectResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: false),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Nama Karya'],
@@ -246,9 +245,7 @@ class DigitalProjectResource extends Resource
                     ->label('Akses')
                     ->badge(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: false),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
@@ -266,6 +263,7 @@ class DigitalProjectResource extends Resource
                 SelectFilter::make('access_mode')
                     ->label('Akses')
                     ->options(AccessMode::class),
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: false),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -275,6 +273,7 @@ class DigitalProjectResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: false),
                     DeleteBulkAction::make(),
                 ]),
             ]);

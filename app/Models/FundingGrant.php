@@ -56,6 +56,7 @@ class FundingGrant extends Model
         'private_contract_number',
         'private_contract_path',
         'featured',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -73,6 +74,7 @@ class FundingGrant extends Model
             'amount' => 'decimal:2',
             'show_amount_publicly' => 'boolean',
             'featured' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

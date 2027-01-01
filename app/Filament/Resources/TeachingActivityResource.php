@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TeachingActivityResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Course;
@@ -114,6 +115,7 @@ class TeachingActivityResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'course_title' => ['label' => 'Nama Mata Kuliah yang Diampu'],
@@ -146,6 +148,7 @@ class TeachingActivityResource extends Resource
                 TextColumn::make('role')
                     ->label('Peran'),
 
+                ...FeaturedSchema::columns(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
@@ -158,6 +161,7 @@ class TeachingActivityResource extends Resource
                         'pendek' => 'Semester Pendek',
                         'lainnya' => 'Lainnya',
                     ]),
+                ...FeaturedSchema::filters(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -167,6 +171,7 @@ class TeachingActivityResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: false, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

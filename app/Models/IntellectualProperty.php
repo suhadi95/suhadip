@@ -45,6 +45,7 @@ class IntellectualProperty extends Model
         'private_certificate_path',
         'show_certificate_publicly',
         'featured',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -58,6 +59,7 @@ class IntellectualProperty extends Model
             'grant_date' => 'date',
             'show_certificate_publicly' => 'boolean',
             'featured' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

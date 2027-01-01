@@ -16,14 +16,18 @@ use App\Models\IntellectualProperty;
 use App\Models\Publication;
 use App\Models\Research;
 use App\Models\SocialLink;
+use App\Services\AcademicStatsService;
 use App\Services\PublicSiteContext;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(PublicSiteContext $context): View
+    public function __invoke(PublicSiteContext $context, AcademicStatsService $statsService): View
     {
         $profile = $context->primaryProfile();
+        $showStatistics = $context->settings()?->show_home_statistics ?? true;
+        $academicStats = $showStatistics ? $statsService->forHome($profile) : [];
+        $hasAcademicStats = collect($academicStats)->contains(fn (array $item): bool => $item['count'] > 0);
 
         $expertises = Expertise::published()
             ->withTranslationsForLocale()
@@ -117,6 +121,8 @@ class HomeController extends Controller
 
         return view('public.home', compact(
             'profile',
+            'academicStats',
+            'hasAcademicStats',
             'expertises',
             'tridarmaCounts',
             'featuredPublications',

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\EditorialRole;
 use App\Filament\Resources\EditorialExperienceResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\EditorialExperience;
@@ -124,6 +125,7 @@ class EditorialExperienceResource extends Resource
                         ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
                 ]),
 
+            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'period_label' => ['label' => 'Keterangan Periode'],
@@ -159,6 +161,7 @@ class EditorialExperienceResource extends Resource
                     ->label('Aktif')
                     ->boolean(),
 
+                ...FeaturedSchema::columns(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
@@ -166,6 +169,7 @@ class EditorialExperienceResource extends Resource
                 SelectFilter::make('role')
                     ->label('Peran')
                     ->options(EditorialRole::class),
+                ...FeaturedSchema::filters(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -175,6 +179,7 @@ class EditorialExperienceResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: false, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

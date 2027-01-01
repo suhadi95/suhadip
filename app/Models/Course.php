@@ -34,6 +34,7 @@ class Course extends Model
         'level',
         'credits',
         'description',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -42,6 +43,7 @@ class Course extends Model
     {
         return [
             'credits' => 'integer',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

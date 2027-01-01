@@ -6,42 +6,62 @@
     $sintaUrl = $profile?->sintaUrl();
     $googleScholarId = $profile?->googleScholarId();
     $googleScholarUrl = $profile?->googleScholarUrl();
+    $isBrief = (bool) ($isBriefCv ?? false);
 @endphp
 
 <x-layouts.public
-    :title="__('cv.title')"
+    :title="$isBrief ? __('cv.brief_title') : __('cv.title')"
     :description="$profile?->t('short_bio') ?: __('cv.default_description')"
-    :canonical="route('cv.show')"
+    :canonical="$isBrief ? route('cv.show', ['mode' => 'brief']) : route('cv.show')"
 >
     <div class="cv-page-shell mx-auto max-w-[1200px] px-4 py-8 sm:px-7 lg:px-10 lg:py-10">
-        <div class="no-print mx-auto mb-6 flex max-w-[210mm] flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h1 class="font-display text-2xl font-semibold text-ink sm:text-3xl">{{ __('cv.title') }}</h1>
-                <p class="mt-1 text-sm text-muted">
-                    {{ __('cv.subtitle') }}
-                </p>
-            </div>
-            <div class="flex shrink-0 flex-wrap items-center gap-3 sm:flex-nowrap">
-                <button
-                    type="button"
-                    onclick="window.print()"
-                    class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
-                >
-                    <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
-                    </svg>
-                    <span>{{ __('cv.print_button') }}</span>
-                </button>
-
-                @if ($siteContext->hasPublicCv())
-                    <a
-                        href="{{ route('cv.download') }}"
-                        class="btn-editorial-link whitespace-nowrap"
+        <div class="no-print mx-auto mb-6 max-w-[210mm] border-b border-line pb-5">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 class="font-display text-2xl font-semibold text-ink sm:text-3xl">{{ __('cv.title') }}</h1>
+                    <p class="mt-1 text-sm text-muted">
+                        {{ $isBrief ? __('cv.brief_subtitle') : __('cv.subtitle') }}
+                    </p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-3 sm:flex-nowrap">
+                    <button
+                        type="button"
+                        onclick="window.print()"
+                        class="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
                     >
-                        {{ __('cv.download_pdf_button') }}
-                    </a>
-                @endif
+                        <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+                        </svg>
+                        <span>{{ __('cv.print_button') }}</span>
+                    </button>
+
+                    @if ($siteContext->hasPublicCv())
+                        <a
+                            href="{{ route('cv.download') }}"
+                            class="btn-editorial-link whitespace-nowrap"
+                        >
+                            {{ __('cv.download_pdf_button') }}
+                        </a>
+                    @endif
+                </div>
             </div>
+
+            <nav aria-label="{{ __('cv.modes.switcher_label') }}" class="mt-4 flex flex-wrap items-center gap-2">
+                <a
+                    href="{{ route('cv.show', ['mode' => 'full']) }}"
+                    @if (! $isBrief) aria-current="page" @endif
+                    class="btn-editorial-link whitespace-nowrap"
+                >
+                    {{ __('cv.modes.full') }}
+                </a>
+                <a
+                    href="{{ route('cv.show', ['mode' => 'brief']) }}"
+                    @if ($isBrief) aria-current="page" @endif
+                    class="btn-editorial-link whitespace-nowrap"
+                >
+                    {{ __('cv.modes.brief') }}
+                </a>
+            </nav>
         </div>
 
         <article class="cv-sheet rounded-lg p-5 sm:p-10 lg:px-[16mm] lg:py-[15mm]" aria-label="{{ __('cv.document_aria_label') }}">
@@ -56,6 +76,9 @@
                 {{-- A. Identitas --}}
                 <div class="cv-header cv-divider flex flex-col gap-5 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
                     <div class="min-w-0 flex-1">
+                        @if ($isBrief)
+                            <p class="cv-muted mb-1 text-xs font-semibold tracking-wider uppercase">{{ __('cv.brief_badge') }}</p>
+                        @endif
                         <h2 class="font-display text-2xl font-bold tracking-tight sm:text-[28px]">
                             {{ $profile->display_name }}
                         </h2>
@@ -586,6 +609,17 @@
                                 @endif
                             </div>
                         </section>
+                    @endif
+
+                    @if ($isBrief)
+                        <footer class="cv-entry cv-divider border-t pt-4 text-xs cv-muted">
+                            <p>
+                                {{ __('cv.brief_footer_note') }}
+                                <a href="{{ route('cv.show', ['mode' => 'full']) }}" class="no-print cv-link ml-1 font-semibold">
+                                    {{ __('cv.view_full_cv_link') }}
+                                </a>
+                            </p>
+                        </footer>
                     @endif
                 </div>
             @endif

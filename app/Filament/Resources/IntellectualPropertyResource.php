@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\IpLegalStatus;
 use App\Enums\IpType;
 use App\Filament\Resources\IntellectualPropertyResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\IntellectualProperty;
@@ -120,9 +121,6 @@ class IntellectualPropertyResource extends Resource
                         ->url()
                         ->maxLength(255),
 
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Pilihan'),
-
                     Textarea::make('contribution')
                         ->label('Ringkasan Karya / Kontribusi')
                         ->rows(3)
@@ -153,6 +151,7 @@ class IntellectualPropertyResource extends Resource
                         ->helperText('Disimpan di private storage untuk arsip internal.'),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Judul Karya / Invensi'],
@@ -186,9 +185,7 @@ class IntellectualPropertyResource extends Resource
                     ->label('No. Sertifikat')
                     ->searchable(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
@@ -200,6 +197,7 @@ class IntellectualPropertyResource extends Resource
                 SelectFilter::make('legal_status')
                     ->label('Status Hukum')
                     ->options(IpLegalStatus::class),
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -209,6 +207,7 @@ class IntellectualPropertyResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

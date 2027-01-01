@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\AwardResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Award;
@@ -99,9 +100,6 @@ class AwardResource extends Resource
                         ->label('Tanggal Penghargaan (Opsional)')
                         ->native(false),
 
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Pilihan'),
-
                     Textarea::make('description')
                         ->label('Keterangan')
                         ->rows(3)
@@ -121,6 +119,7 @@ class AwardResource extends Resource
                         ->helperText('Disimpan di private storage. Tidak ditampilkan ke publik.'),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Nama Penghargaan'],
@@ -149,14 +148,13 @@ class AwardResource extends Resource
                     ->label('Tahun')
                     ->sortable(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
             ->filters([
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -166,6 +164,7 @@ class AwardResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

@@ -60,6 +60,7 @@ class Publication extends Model
         'abstract',
         'show_abstract_publicly',
         'featured',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -73,6 +74,7 @@ class Publication extends Model
             'is_indexing_verified' => 'boolean',
             'show_abstract_publicly' => 'boolean',
             'featured' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

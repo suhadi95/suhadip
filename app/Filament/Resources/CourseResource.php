@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CourseResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Course;
@@ -101,6 +102,7 @@ class CourseResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'name' => ['label' => 'Nama Mata Kuliah'],
@@ -132,10 +134,12 @@ class CourseResource extends Resource
                     ->label('SKS')
                     ->sortable(),
 
+                ...FeaturedSchema::columns(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
             ->filters([
+                ...FeaturedSchema::filters(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -145,6 +149,7 @@ class CourseResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: false, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

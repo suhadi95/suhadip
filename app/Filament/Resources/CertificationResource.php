@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\CertificationRecordType;
 use App\Filament\Resources\CertificationResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Certification;
@@ -113,6 +114,7 @@ class CertificationResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: false, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Nama Sertifikasi / Pelatihan / Kursus'],
@@ -146,6 +148,7 @@ class CertificationResource extends Resource
                     ->date('d M Y')
                     ->sortable(),
 
+                ...FeaturedSchema::columns(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
@@ -153,6 +156,7 @@ class CertificationResource extends Resource
                 SelectFilter::make('record_type')
                     ->label('Jenis Catatan')
                     ->options(CertificationRecordType::class),
+                ...FeaturedSchema::filters(withHome: false, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -162,6 +166,7 @@ class CertificationResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: false, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

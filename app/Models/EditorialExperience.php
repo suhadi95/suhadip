@@ -40,6 +40,7 @@ class EditorialExperience extends Model
         'description',
         'evidence_url',
         'private_evidence_path',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -51,6 +52,7 @@ class EditorialExperience extends Model
             'start_year' => 'integer',
             'end_year' => 'integer',
             'is_current' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

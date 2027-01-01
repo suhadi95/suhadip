@@ -107,6 +107,40 @@
         </div>
     </section>
 
+    {{-- 1b. Statistik Aktivitas Akademik --}}
+    @if ($hasAcademicStats)
+        <section aria-labelledby="home-stats-heading" class="border-b border-line bg-canvas">
+            <div class="mx-auto max-w-[1200px] px-5 py-10 sm:px-7 lg:px-10 lg:py-12">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 id="home-stats-heading" class="font-display text-2xl font-medium text-ink sm:text-[28px]">
+                        {{ __('pages.home.stats_heading') }}
+                    </h2>
+                    <p class="text-sm text-muted">
+                        {{ __('pages.home.stats_description') }}
+                    </p>
+                </div>
+
+                <ul class="mt-6 grid grid-cols-2 border-t border-l border-line sm:grid-cols-4">
+                    @foreach ($academicStats as $stat)
+                        <li class="border-r border-b border-line">
+                            <a
+                                href="{{ route($stat['route'], $stat['params']) }}"
+                                class="group flex min-h-[88px] flex-col justify-between p-4 transition-colors duration-150 hover:bg-surface-soft/80 sm:p-5"
+                            >
+                                <span class="font-display text-3xl font-medium tabular-nums tracking-tight text-ink group-hover:text-brand-800 sm:text-[34px]">
+                                    {{ $stat['count'] }}
+                                </span>
+                                <span class="mt-2 text-sm font-medium text-muted group-hover:text-ink">
+                                    {{ __('pages.home.stats.'.$stat['key']) }}
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
     {{-- 2. Fokus Keahlian --}}
     @if ($expertises->isNotEmpty())
         <section class="border-b border-line bg-canvas">

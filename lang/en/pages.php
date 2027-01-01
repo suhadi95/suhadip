@@ -21,6 +21,18 @@ return [
         'digital_works_heading' => 'Digital Works',
         'articles_heading' => 'Latest Articles',
         'empty_profile' => 'Academic profile has not been published yet.',
+        'stats_heading' => 'Academic Activity Overview',
+        'stats_description' => 'Published academic records counted directly from portfolio data.',
+        'stats' => [
+            'publications' => 'Publications',
+            'researches' => 'Research',
+            'community_services' => 'Community Service',
+            'awarded_grants' => 'Awarded Grants',
+            'courses' => 'Courses',
+            'intellectual_properties' => 'Intellectual Property',
+            'digital_works' => 'Public Digital Works',
+            'certifications' => 'Certifications & Training',
+        ],
     ],
     'profile' => [
         'title' => 'Academic Profile',

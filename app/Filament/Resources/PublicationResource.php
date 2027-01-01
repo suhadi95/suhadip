@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\PublicationType;
 use App\Filament\Resources\PublicationResource\Pages;
 use App\Filament\Resources\PublicationResource\RelationManagers\AuthorsRelationManager;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Publication;
@@ -125,9 +126,6 @@ class PublicationResource extends Resource
 
                     Toggle::make('is_indexing_verified')
                         ->label('Indeksasi Terverifikasi'),
-
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Publikasi Pilihan'),
                 ]),
 
             Section::make('Tautan Sumber & Abstrak')
@@ -154,6 +152,7 @@ class PublicationResource extends Resource
                         ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'translated_title' => ['label' => 'Judul Terjemahan (Pendamping, Opsional)', 'source_field' => 'title'],
@@ -192,9 +191,7 @@ class PublicationResource extends Resource
                     ->counts('authors')
                     ->sortable(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
@@ -203,6 +200,7 @@ class PublicationResource extends Resource
                 SelectFilter::make('publication_type')
                     ->label('Jenis Publikasi')
                     ->options(PublicationType::class),
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -212,6 +210,7 @@ class PublicationResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

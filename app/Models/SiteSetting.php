@@ -33,12 +33,15 @@ class SiteSetting extends Model
         'public_contact_email',
         'public_contact_note',
         'robots_index_enabled',
+        'show_home_statistics',
+        'default_cv_mode',
     ];
 
     protected function casts(): array
     {
         return [
             'robots_index_enabled' => 'boolean',
+            'show_home_statistics' => 'boolean',
         ];
     }
 }

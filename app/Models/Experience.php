@@ -38,6 +38,7 @@ class Experience extends Model
         'is_current',
         'description',
         'sort_order',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -49,6 +50,7 @@ class Experience extends Model
             'end_date' => 'date',
             'is_current' => 'boolean',
             'sort_order' => 'integer',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

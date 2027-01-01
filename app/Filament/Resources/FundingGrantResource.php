@@ -5,6 +5,7 @@ namespace App\Filament\Resources;
 use App\Enums\GrantStatus;
 use App\Enums\GrantType;
 use App\Filament\Resources\FundingGrantResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\FundingGrant;
@@ -116,10 +117,6 @@ class FundingGrantResource extends Resource
                         ->searchable()
                         ->preload()
                         ->nullable(),
-
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Pilihan')
-                        ->columnSpanFull(),
                 ]),
 
             Section::make('Status Proposal vs Pendanaan Diberikan')
@@ -190,6 +187,7 @@ class FundingGrantResource extends Resource
                         ->helperText('Disimpan di private storage. Tidak pernah diekspos ke publik.'),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Judul Hibah / Proposal'],
@@ -233,6 +231,8 @@ class FundingGrantResource extends Resource
                     ->label('Dana Publik')
                     ->boolean(),
 
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
+
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
@@ -243,6 +243,7 @@ class FundingGrantResource extends Resource
                 SelectFilter::make('grant_status')
                     ->label('Status Hibah')
                     ->options(GrantStatus::class),
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -252,6 +253,7 @@ class FundingGrantResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

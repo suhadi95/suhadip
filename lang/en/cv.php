@@ -2,7 +2,17 @@
 
 return [
     'title' => 'Curriculum Vitae',
+    'brief_title' => 'Curriculum Vitae (Brief)',
     'subtitle' => 'Academic and professional summary in an A4 print-ready or Save as PDF layout.',
+    'brief_subtitle' => 'Curated academic summary in an A4 print-ready or Save as PDF layout.',
+    'brief_badge' => 'Brief Curriculum Vitae',
+    'brief_footer_note' => 'This document is a curated summary. The complete academic record is available on the Full CV page and online portfolio.',
+    'view_full_cv_link' => 'View Full CV',
+    'modes' => [
+        'switcher_label' => 'Select CV view mode',
+        'brief' => 'Brief CV',
+        'full' => 'Full CV',
+    ],
     'default_description' => 'Academic and professional Curriculum Vitae.',
     'document_aria_label' => 'Curriculum Vitae Document',
     'print_button' => 'Print / Save as PDF',

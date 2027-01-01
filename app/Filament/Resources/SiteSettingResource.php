@@ -7,6 +7,7 @@ use App\Filament\Support\TranslatableFields;
 use App\Models\SiteSetting;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -63,6 +64,25 @@ class SiteSettingResource extends Resource
                         Toggle::make('robots_index_enabled')
                             ->label('Izinkan Indeks Mesin Pencari (robots.txt)')
                             ->default(true),
+                    ]),
+
+                Section::make('Pengaturan Tampilan Beranda & CV')
+                    ->schema([
+                        Toggle::make('show_home_statistics')
+                            ->label('Tampilkan Statistik Aktivitas Akademik di Beranda')
+                            ->default(true)
+                            ->helperText('Menampilkan ringkasan angka aktivitas akademik faktual dari database pada halaman beranda.'),
+
+                        Select::make('default_cv_mode')
+                            ->label('Mode Default Halaman CV Online')
+                            ->options([
+                                'full' => 'CV Lengkap (Full CV)',
+                                'brief' => 'CV Ringkas (Brief CV)',
+                            ])
+                            ->default('full')
+                            ->required()
+                            ->in(['full', 'brief'])
+                            ->helperText('Mode awal saat halaman Curriculum Vitae dibuka tanpa parameter ?mode=.'),
                     ]),
 
                 Section::make('Informasi Kontak Publik')

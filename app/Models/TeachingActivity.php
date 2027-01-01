@@ -38,9 +38,17 @@ class TeachingActivity extends Model
         'program_study',
         'institution',
         'description',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'featured_in_brief_cv' => 'boolean',
+        ];
+    }
 
     public function profile(): BelongsTo
     {

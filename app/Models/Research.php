@@ -56,6 +56,7 @@ class Research extends Model
         'outputs',
         'public_url',
         'featured',
+        'featured_in_brief_cv',
         'status',
         'published_at',
     ];
@@ -69,6 +70,7 @@ class Research extends Model
             'end_date' => 'date',
             'is_ongoing' => 'boolean',
             'featured' => 'boolean',
+            'featured_in_brief_cv' => 'boolean',
         ];
     }
 

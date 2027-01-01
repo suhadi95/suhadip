@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\CommunityServiceResource\Pages;
 use App\Filament\Resources\CommunityServiceResource\RelationManagers\MembersRelationManager;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\CommunityService;
@@ -118,9 +119,6 @@ class CommunityServiceResource extends Resource
                         ->label('Sedang Berjalan')
                         ->live(),
 
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Pilihan'),
-
                     TextInput::make('partner')
                         ->label('Mitra Pengabdian')
                         ->maxLength(255),
@@ -153,6 +151,7 @@ class CommunityServiceResource extends Resource
                         ->rows(3),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Judul Kegiatan'],
@@ -193,14 +192,13 @@ class CommunityServiceResource extends Resource
                     ->counts('members')
                     ->sortable(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
             ->filters([
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -210,6 +208,7 @@ class CommunityServiceResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

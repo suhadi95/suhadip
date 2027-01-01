@@ -21,6 +21,18 @@ return [
         'digital_works_heading' => 'Karya Digital',
         'articles_heading' => 'Artikel Terbaru',
         'empty_profile' => 'Profil akademik belum dipublikasikan.',
+        'stats_heading' => 'Statistik Aktivitas Akademik',
+        'stats_description' => 'Rekam jejak terpublikasi yang dihitung langsung dari data portofolio.',
+        'stats' => [
+            'publications' => 'Publikasi Ilmiah',
+            'researches' => 'Penelitian',
+            'community_services' => 'Pengabdian',
+            'awarded_grants' => 'Hibah Didanai',
+            'courses' => 'Mata Kuliah',
+            'intellectual_properties' => 'HKI',
+            'digital_works' => 'Karya Digital Publik',
+            'certifications' => 'Sertifikasi & Pelatihan',
+        ],
     ],
     'profile' => [
         'title' => 'Profil Akademik',

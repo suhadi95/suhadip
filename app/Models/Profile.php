@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasPublicationStatus;
 use App\Models\Concerns\HasTranslations;
+use App\Services\AcademicStatsService;
 use App\Support\SafeUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -63,6 +64,17 @@ class Profile extends Model
         return [
             'is_primary' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(static function (self $profile): void {
+            AcademicStatsService::forgetForProfile((int) $profile->getKey());
+        });
+
+        static::deleted(static function (self $profile): void {
+            AcademicStatsService::forgetForProfile((int) $profile->getKey());
+        });
     }
 
     public function user(): BelongsTo

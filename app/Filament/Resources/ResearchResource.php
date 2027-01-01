@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ResearchResource\Pages;
 use App\Filament\Resources\ResearchResource\RelationManagers\MembersRelationManager;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Research;
@@ -118,9 +119,6 @@ class ResearchResource extends Resource
                         ->label('Sedang Berjalan')
                         ->live(),
 
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Pilihan'),
-
                     TextInput::make('funding_source')
                         ->label('Sumber Dana Publik (Opsional)')
                         ->maxLength(255),
@@ -150,6 +148,7 @@ class ResearchResource extends Resource
                         ->rows(3),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: true),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Judul Penelitian'],
@@ -189,14 +188,13 @@ class ResearchResource extends Resource
                     ->counts('members')
                     ->sortable(),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: true),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
             ])
             ->filters([
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: true),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -206,6 +204,7 @@ class ResearchResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: true),
                     DeleteBulkAction::make(),
                 ]),
             ]);

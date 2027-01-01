@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArticleResource\Pages;
+use App\Filament\Support\FeaturedSchema;
 use App\Filament\Support\PublicationStatusSchema;
 use App\Filament\Support\TranslatableFields;
 use App\Models\Article;
@@ -115,12 +116,9 @@ class ArticleResource extends Resource
                     TextInput::make('featured_image_alt')
                         ->label('Alt Text Gambar Unggulan')
                         ->maxLength(255),
-
-                    Toggle::make('featured')
-                        ->label('Tampilkan sebagai Artikel Pilihan')
-                        ->columnSpanFull(),
                 ]),
 
+            FeaturedSchema::formSection(withHome: true, withBriefCv: false),
             PublicationStatusSchema::formSection(),
         ], [
             'title' => ['label' => 'Judul Artikel'],
@@ -147,9 +145,7 @@ class ArticleResource extends Resource
                     ->badge()
                     ->placeholder('Tanpa kategori'),
 
-                IconColumn::make('featured')
-                    ->label('Pilihan')
-                    ->boolean(),
+                ...FeaturedSchema::columns(withHome: true, withBriefCv: false),
 
                 PublicationStatusSchema::statusColumn(),
                 TranslatableFields::tableColumn(),
@@ -159,6 +155,7 @@ class ArticleResource extends Resource
                 SelectFilter::make('category_id')
                     ->label('Kategori')
                     ->relationship('category', 'name'),
+                ...FeaturedSchema::filters(withHome: true, withBriefCv: false),
                 PublicationStatusSchema::statusFilter(),
                 TranslatableFields::tableFilter(),
             ])
@@ -168,6 +165,7 @@ class ArticleResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    ...FeaturedSchema::bulkActions(withHome: true, withBriefCv: false),
                     DeleteBulkAction::make(),
                 ]),
             ]);
