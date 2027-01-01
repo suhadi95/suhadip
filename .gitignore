@@ -25,3 +25,15 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Catatan pengembangan & konfigurasi AI/agent (tidak dibutuhkan di production)
+/docs
+AGENTS.md
+DESIGN.md
+
+# Database lokal & file sementara pengujian
+/database/*.sqlite
+/database/*.sqlite3
+/coverage
+/.antislop-pixel
+/storage/debugbar
